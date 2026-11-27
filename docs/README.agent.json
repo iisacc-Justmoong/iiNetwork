@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/README.md",
-    "sha256": "71bcde5461e29816a8ce180c1fd13079c10784dd96773c3d1f5f5b282baea165",
-    "bytes": 1627,
-    "line_count": 27,
+    "sha256": "ec40609508894c98d55cee596f86570681a08c6c9612811e850682052d4f881b",
+    "bytes": 2024,
+    "line_count": 26,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -77,90 +77,108 @@
     },
     {
       "id": "b000008",
-      "kind": "table",
       "start_line": 8,
-      "end_line": 26,
-      "raw": "| Document | Agent JSON |\n| --- | --- |\n| [`AGENT.md`](../AGENT.md) | [JSON](entrypoints/AGENT.agent.json) |\n| [`README.md`](../README.md) | [JSON](entrypoints/README.agent.json) |\n| [`docs/Architecture.md`](Architecture.md) | [JSON](Architecture.agent.json) |\n| [`docs/ComputeMigration.md`](ComputeMigration.md) | [JSON](ComputeMigration.agent.json) |\n| [`docs/DynamicLinking.md`](DynamicLinking.md) | [JSON](DynamicLinking.agent.json) |\n| [`docs/IPADOS.md`](IPADOS.md) | [JSON](IPADOS.agent.json) |\n| [`docs/Interfaces.md`](Interfaces.md) | [JSON](Interfaces.agent.json) |\n| [`docs/LoadBalancer.md`](LoadBalancer.md) | [JSON](LoadBalancer.agent.json) |\n| [`docs/Peers.md`](Peers.md) | [JSON](Peers.agent.json) |\n| [`docs/Realtime.md`](Realtime.md) | [JSON](Realtime.agent.json) |\n| [`docs/SourceLayout.md`](SourceLayout.md) | [JSON](SourceLayout.agent.json) |\n| [`docs/Verification.md`](Verification.md) | [JSON](Verification.agent.json) |\n| [`docs/WebSocket.md`](WebSocket.md) | [JSON](WebSocket.agent.json) |\n| [`docs/WindowsAddress.md`](WindowsAddress.md) | [JSON](WindowsAddress.agent.json) |\n| [`docs/documentation-structure.md`](documentation-structure.md) | [JSON](documentation-structure.agent.json) |\n| [`docs/system-trust.md`](system-trust.md) | [JSON](system-trust.agent.json) |\n| [`example/README.md`](../example/README.md) | [JSON](mirrors/example/README.agent.json) |\n",
-      "columns": [
-        "Document",
-        "Agent JSON"
-      ],
-      "rows": [
-        [
-          "[`AGENT.md`](../AGENT.md)",
-          "[JSON](entrypoints/AGENT.agent.json)"
-        ],
-        [
-          "[`README.md`](../README.md)",
-          "[JSON](entrypoints/README.agent.json)"
-        ],
-        [
-          "[`docs/Architecture.md`](Architecture.md)",
-          "[JSON](Architecture.agent.json)"
-        ],
-        [
-          "[`docs/ComputeMigration.md`](ComputeMigration.md)",
-          "[JSON](ComputeMigration.agent.json)"
-        ],
-        [
-          "[`docs/DynamicLinking.md`](DynamicLinking.md)",
-          "[JSON](DynamicLinking.agent.json)"
-        ],
-        [
-          "[`docs/IPADOS.md`](IPADOS.md)",
-          "[JSON](IPADOS.agent.json)"
-        ],
-        [
-          "[`docs/Interfaces.md`](Interfaces.md)",
-          "[JSON](Interfaces.agent.json)"
-        ],
-        [
-          "[`docs/LoadBalancer.md`](LoadBalancer.md)",
-          "[JSON](LoadBalancer.agent.json)"
-        ],
-        [
-          "[`docs/Peers.md`](Peers.md)",
-          "[JSON](Peers.agent.json)"
-        ],
-        [
-          "[`docs/Realtime.md`](Realtime.md)",
-          "[JSON](Realtime.agent.json)"
-        ],
-        [
-          "[`docs/SourceLayout.md`](SourceLayout.md)",
-          "[JSON](SourceLayout.agent.json)"
-        ],
-        [
-          "[`docs/Verification.md`](Verification.md)",
-          "[JSON](Verification.agent.json)"
-        ],
-        [
-          "[`docs/WebSocket.md`](WebSocket.md)",
-          "[JSON](WebSocket.agent.json)"
-        ],
-        [
-          "[`docs/WindowsAddress.md`](WindowsAddress.md)",
-          "[JSON](WindowsAddress.agent.json)"
-        ],
-        [
-          "[`docs/documentation-structure.md`](documentation-structure.md)",
-          "[JSON](documentation-structure.agent.json)"
-        ],
-        [
-          "[`docs/system-trust.md`](system-trust.md)",
-          "[JSON](system-trust.agent.json)"
-        ],
-        [
-          "[`example/README.md`](../example/README.md)",
-          "[JSON](mirrors/example/README.agent.json)"
-        ]
+      "end_line": 25,
+      "raw": "- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)\n- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)\n- Document: [`docs/Architecture.md`](Architecture.md); Agent JSON: [JSON](Architecture.agent.json)\n- Document: [`docs/ComputeMigration.md`](ComputeMigration.md); Agent JSON: [JSON](ComputeMigration.agent.json)\n- Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)\n- Document: [`docs/IPADOS.md`](IPADOS.md); Agent JSON: [JSON](IPADOS.agent.json)\n- Document: [`docs/Interfaces.md`](Interfaces.md); Agent JSON: [JSON](Interfaces.agent.json)\n- Document: [`docs/LoadBalancer.md`](LoadBalancer.md); Agent JSON: [JSON](LoadBalancer.agent.json)\n- Document: [`docs/Peers.md`](Peers.md); Agent JSON: [JSON](Peers.agent.json)\n- Document: [`docs/Realtime.md`](Realtime.md); Agent JSON: [JSON](Realtime.agent.json)\n- Document: [`docs/SourceLayout.md`](SourceLayout.md); Agent JSON: [JSON](SourceLayout.agent.json)\n- Document: [`docs/StreamingDownload.md`](StreamingDownload.md); Agent JSON: [JSON](StreamingDownload.agent.json)\n- Document: [`docs/Verification.md`](Verification.md); Agent JSON: [JSON](Verification.agent.json)\n- Document: [`docs/WebSocket.md`](WebSocket.md); Agent JSON: [JSON](WebSocket.agent.json)\n- Document: [`docs/WindowsAddress.md`](WindowsAddress.md); Agent JSON: [JSON](WindowsAddress.agent.json)\n- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)\n- Document: [`docs/system-trust.md`](system-trust.md); Agent JSON: [JSON](system-trust.agent.json)\n- Document: [`example/README.md`](../example/README.md); Agent JSON: [JSON](Mirrors/Example/README.agent.json)\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Architecture.md`](Architecture.md); Agent JSON: [JSON](Architecture.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/ComputeMigration.md`](ComputeMigration.md); Agent JSON: [JSON](ComputeMigration.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/IPADOS.md`](IPADOS.md); Agent JSON: [JSON](IPADOS.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Interfaces.md`](Interfaces.md); Agent JSON: [JSON](Interfaces.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/LoadBalancer.md`](LoadBalancer.md); Agent JSON: [JSON](LoadBalancer.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Peers.md`](Peers.md); Agent JSON: [JSON](Peers.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Realtime.md`](Realtime.md); Agent JSON: [JSON](Realtime.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/SourceLayout.md`](SourceLayout.md); Agent JSON: [JSON](SourceLayout.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/StreamingDownload.md`](StreamingDownload.md); Agent JSON: [JSON](StreamingDownload.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/Verification.md`](Verification.md); Agent JSON: [JSON](Verification.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/WebSocket.md`](WebSocket.md); Agent JSON: [JSON](WebSocket.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/WindowsAddress.md`](WindowsAddress.md); Agent JSON: [JSON](WindowsAddress.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`docs/system-trust.md`](system-trust.md); Agent JSON: [JSON](system-trust.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Document: [`example/README.md`](../example/README.md); Agent JSON: [JSON](Mirrors/Example/README.agent.json)",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000009",
       "kind": "html",
-      "start_line": 27,
-      "end_line": 27,
+      "start_line": 26,
+      "end_line": 26,
       "raw": "<!-- workspace-docs:document-map:end -->\n"
     }
   ],
@@ -191,319 +209,255 @@
         "label": "`AGENT.md`",
         "target": "../AGENT.md",
         "kind": "relative",
-        "line": 10
+        "line": 8
       },
       {
         "block_id": "b000008",
         "label": "JSON",
-        "target": "entrypoints/AGENT.agent.json",
+        "target": "Entrypoints/AGENT.agent.json",
         "kind": "relative",
-        "line": 10
+        "line": 8
       },
       {
         "block_id": "b000008",
         "label": "`README.md`",
         "target": "../README.md",
         "kind": "relative",
-        "line": 11
+        "line": 9
       },
       {
         "block_id": "b000008",
         "label": "JSON",
-        "target": "entrypoints/README.agent.json",
+        "target": "Entrypoints/README.agent.json",
         "kind": "relative",
-        "line": 11
+        "line": 9
       },
       {
         "block_id": "b000008",
         "label": "`docs/Architecture.md`",
         "target": "Architecture.md",
         "kind": "relative",
-        "line": 12
+        "line": 10
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Architecture.agent.json",
         "kind": "relative",
-        "line": 12
+        "line": 10
       },
       {
         "block_id": "b000008",
         "label": "`docs/ComputeMigration.md`",
         "target": "ComputeMigration.md",
         "kind": "relative",
-        "line": 13
+        "line": 11
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "ComputeMigration.agent.json",
         "kind": "relative",
-        "line": 13
+        "line": 11
       },
       {
         "block_id": "b000008",
         "label": "`docs/DynamicLinking.md`",
         "target": "DynamicLinking.md",
         "kind": "relative",
-        "line": 14
+        "line": 12
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "DynamicLinking.agent.json",
         "kind": "relative",
-        "line": 14
+        "line": 12
       },
       {
         "block_id": "b000008",
         "label": "`docs/IPADOS.md`",
         "target": "IPADOS.md",
         "kind": "relative",
-        "line": 15
+        "line": 13
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "IPADOS.agent.json",
         "kind": "relative",
-        "line": 15
+        "line": 13
       },
       {
         "block_id": "b000008",
         "label": "`docs/Interfaces.md`",
         "target": "Interfaces.md",
         "kind": "relative",
-        "line": 16
+        "line": 14
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Interfaces.agent.json",
         "kind": "relative",
-        "line": 16
+        "line": 14
       },
       {
         "block_id": "b000008",
         "label": "`docs/LoadBalancer.md`",
         "target": "LoadBalancer.md",
         "kind": "relative",
-        "line": 17
+        "line": 15
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "LoadBalancer.agent.json",
         "kind": "relative",
-        "line": 17
+        "line": 15
       },
       {
         "block_id": "b000008",
         "label": "`docs/Peers.md`",
         "target": "Peers.md",
         "kind": "relative",
-        "line": 18
+        "line": 16
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Peers.agent.json",
         "kind": "relative",
-        "line": 18
+        "line": 16
       },
       {
         "block_id": "b000008",
         "label": "`docs/Realtime.md`",
         "target": "Realtime.md",
         "kind": "relative",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Realtime.agent.json",
         "kind": "relative",
-        "line": 19
+        "line": 17
       },
       {
         "block_id": "b000008",
         "label": "`docs/SourceLayout.md`",
         "target": "SourceLayout.md",
         "kind": "relative",
-        "line": 20
+        "line": 18
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "SourceLayout.agent.json",
         "kind": "relative",
-        "line": 20
+        "line": 18
+      },
+      {
+        "block_id": "b000008",
+        "label": "`docs/StreamingDownload.md`",
+        "target": "StreamingDownload.md",
+        "kind": "relative",
+        "line": 19
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "StreamingDownload.agent.json",
+        "kind": "relative",
+        "line": 19
       },
       {
         "block_id": "b000008",
         "label": "`docs/Verification.md`",
         "target": "Verification.md",
         "kind": "relative",
-        "line": 21
+        "line": 20
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Verification.agent.json",
         "kind": "relative",
-        "line": 21
+        "line": 20
       },
       {
         "block_id": "b000008",
         "label": "`docs/WebSocket.md`",
         "target": "WebSocket.md",
         "kind": "relative",
-        "line": 22
+        "line": 21
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "WebSocket.agent.json",
         "kind": "relative",
-        "line": 22
+        "line": 21
       },
       {
         "block_id": "b000008",
         "label": "`docs/WindowsAddress.md`",
         "target": "WindowsAddress.md",
         "kind": "relative",
-        "line": 23
+        "line": 22
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "WindowsAddress.agent.json",
         "kind": "relative",
-        "line": 23
+        "line": 22
       },
       {
         "block_id": "b000008",
         "label": "`docs/documentation-structure.md`",
         "target": "documentation-structure.md",
         "kind": "relative",
-        "line": 24
+        "line": 23
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "documentation-structure.agent.json",
         "kind": "relative",
-        "line": 24
+        "line": 23
       },
       {
         "block_id": "b000008",
         "label": "`docs/system-trust.md`",
         "target": "system-trust.md",
         "kind": "relative",
-        "line": 25
+        "line": 24
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "system-trust.agent.json",
         "kind": "relative",
-        "line": 25
+        "line": 24
       },
       {
         "block_id": "b000008",
         "label": "`example/README.md`",
         "target": "../example/README.md",
         "kind": "relative",
-        "line": 26
+        "line": 25
       },
       {
         "block_id": "b000008",
         "label": "JSON",
-        "target": "mirrors/example/README.agent.json",
+        "target": "Mirrors/Example/README.agent.json",
         "kind": "relative",
-        "line": 26
+        "line": 25
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000008",
-        "columns": [
-          "Document",
-          "Agent JSON"
-        ],
-        "rows": [
-          [
-            "[`AGENT.md`](../AGENT.md)",
-            "[JSON](entrypoints/AGENT.agent.json)"
-          ],
-          [
-            "[`README.md`](../README.md)",
-            "[JSON](entrypoints/README.agent.json)"
-          ],
-          [
-            "[`docs/Architecture.md`](Architecture.md)",
-            "[JSON](Architecture.agent.json)"
-          ],
-          [
-            "[`docs/ComputeMigration.md`](ComputeMigration.md)",
-            "[JSON](ComputeMigration.agent.json)"
-          ],
-          [
-            "[`docs/DynamicLinking.md`](DynamicLinking.md)",
-            "[JSON](DynamicLinking.agent.json)"
-          ],
-          [
-            "[`docs/IPADOS.md`](IPADOS.md)",
-            "[JSON](IPADOS.agent.json)"
-          ],
-          [
-            "[`docs/Interfaces.md`](Interfaces.md)",
-            "[JSON](Interfaces.agent.json)"
-          ],
-          [
-            "[`docs/LoadBalancer.md`](LoadBalancer.md)",
-            "[JSON](LoadBalancer.agent.json)"
-          ],
-          [
-            "[`docs/Peers.md`](Peers.md)",
-            "[JSON](Peers.agent.json)"
-          ],
-          [
-            "[`docs/Realtime.md`](Realtime.md)",
-            "[JSON](Realtime.agent.json)"
-          ],
-          [
-            "[`docs/SourceLayout.md`](SourceLayout.md)",
-            "[JSON](SourceLayout.agent.json)"
-          ],
-          [
-            "[`docs/Verification.md`](Verification.md)",
-            "[JSON](Verification.agent.json)"
-          ],
-          [
-            "[`docs/WebSocket.md`](WebSocket.md)",
-            "[JSON](WebSocket.agent.json)"
-          ],
-          [
-            "[`docs/WindowsAddress.md`](WindowsAddress.md)",
-            "[JSON](WindowsAddress.agent.json)"
-          ],
-          [
-            "[`docs/documentation-structure.md`](documentation-structure.md)",
-            "[JSON](documentation-structure.agent.json)"
-          ],
-          [
-            "[`docs/system-trust.md`](system-trust.md)",
-            "[JSON](system-trust.agent.json)"
-          ],
-          [
-            "[`example/README.md`](../example/README.md)",
-            "[JSON](mirrors/example/README.agent.json)"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

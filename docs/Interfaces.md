@@ -47,20 +47,18 @@ has not been verified in the macOS test run.
 
 `Tcp`, `LocalSocket` and `TlsStream` implement `ByteStream`:
 
-| API | Contract |
-| --- | --- |
-| `write(string_view)` / `write(shared_ptr<const string>)` | Queue admission, not peer receipt. Storage is copied/retained, never borrowed after return. TCP retains shared payload storage. |
-| `read()` / `read_some(maximum)` | Consume available bytes immediately; embedded NUL bytes are preserved. |
-| `peek(maximum)` | Copy available data without consumption. |
-| `read_exactly(count)` | Empty optional while connected/incomplete; consumes only on success; closed/incomplete is an error. |
-| `read_until(delimiter, maximum)` | Same nonblocking optional contract; includes delimiter; no consumption on incomplete/oversize/error. |
-| `available_bytes()` / `pending_bytes()` | Buffered readable bytes and outgoing queued work; TLS also includes ciphertext in pending work. |
-| `receive_limit()` / `send_limit()` | Per-object bounds; receiving beyond the bound fails closed. |
-| `statistics()` | Cumulative successful I/O bytes/operations since setup. TLS counts plaintext, not encrypted wire bytes. |
-| `close(false)` | Immediate close and discard pending output. |
-| `close(true)` | Attempt to drain for one second; TLS additionally sends close_notify. No delivery guarantee. |
-| `shutdown_write()` | TCP/local drain then FIN; later writes fail. TLS returns unsupported. |
-| `state()` / `error()` | Connection lifecycle and latest failure. |
+- API: `write(string_view)` / `write(shared_ptr<const string>)`; Contract: Queue admission, not peer receipt. Storage is copied/retained, never borrowed after return. TCP retains shared payload storage.
+- API: `read()` / `read_some(maximum)`; Contract: Consume available bytes immediately; embedded NUL bytes are preserved.
+- API: `peek(maximum)`; Contract: Copy available data without consumption.
+- API: `read_exactly(count)`; Contract: Empty optional while connected/incomplete; consumes only on success; closed/incomplete is an error.
+- API: `read_until(delimiter, maximum)`; Contract: Same nonblocking optional contract; includes delimiter; no consumption on incomplete/oversize/error.
+- API: `available_bytes()` / `pending_bytes()`; Contract: Buffered readable bytes and outgoing queued work; TLS also includes ciphertext in pending work.
+- API: `receive_limit()` / `send_limit()`; Contract: Per-object bounds; receiving beyond the bound fails closed.
+- API: `statistics()`; Contract: Cumulative successful I/O bytes/operations since setup. TLS counts plaintext, not encrypted wire bytes.
+- API: `close(false)`; Contract: Immediate close and discard pending output.
+- API: `close(true)`; Contract: Attempt to drain for one second; TLS additionally sends close_notify. No delivery guarantee.
+- API: `shutdown_write()`; Contract: TCP/local drain then FIN; later writes fail. TLS returns unsupported.
+- API: `state()` / `error()`; Contract: Connection lifecycle and latest failure.
 
 For `Tcp`, failure to allocate the copied string or a queue entry returns
 `false` without admitting the write or changing `pending_bytes()`. Existing
@@ -242,16 +240,14 @@ Rejection has no completion. Cancel/destruction suppresses completion, including
 inside upload/header/body callbacks. Callback false or upload abort produces a
 transfer error if the request was not cancelled. Completion may start a new request.
 
-| Request area | Public controls |
-| --- | --- |
-| Method/version | `HttpMethod`, arbitrary valid method tokens; HTTP/1.0, 1.1, 2, prior-knowledge 2, 3 or automatic |
-| Fields/body | Legacy map, repeated `HeaderFields`, binary body, upload callback and optional upload size |
-| Authentication | Basic, Digest, Bearer; credentials are separate from URLs |
-| Cookies | Opt-in instance cookie engine, explicit request cookie, Netscape-line import/export/clear |
-| Proxy | Environment/system, disabled, explicit HTTP, SOCKS5 with local/proxy DNS, credentials |
-| Secure/local | TLS versions, CA paths, certificate/key/password, SPKI pin and Unix socket path |
-| Transfer policy | Overall/connect/first-body/inactivity deadlines, response limit, HTTPS-only redirects, hop maximum, compression and user agent |
-| Observers | Body consumer, download/full transfer progress and received headers |
+- Request area: Method/version; Public controls: `HttpMethod`, arbitrary valid method tokens; HTTP/1.0, 1.1, 2, prior-knowledge 2, 3 or automatic
+- Request area: Fields/body; Public controls: Legacy map, repeated `HeaderFields`, binary body, upload callback and optional upload size
+- Request area: Authentication; Public controls: Basic, Digest, Bearer; credentials are separate from URLs
+- Request area: Cookies; Public controls: Opt-in instance cookie engine, explicit request cookie, Netscape-line import/export/clear
+- Request area: Proxy; Public controls: Environment/system, disabled, explicit HTTP, SOCKS5 with local/proxy DNS, credentials
+- Request area: Secure/local; Public controls: TLS versions, CA paths, certificate/key/password, SPKI pin and Unix socket path
+- Request area: Transfer policy; Public controls: Overall/connect/first-body/inactivity deadlines, response limit, HTTPS-only redirects, hop maximum, compression and user agent
+- Request area: Observers; Public controls: Body consumer, download/full transfer progress and received headers
 
 Upload callbacks return at most capacity bytes, zero at EOF, or throw to abort.
 Known length requires exactly that many bytes. Unknown length may use chunked

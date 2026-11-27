@@ -16,15 +16,13 @@ policy and replaceable drivers outside lower layers. Existing code that includes
 `iiNetwork/Network.h` and uses `Tcp`, `Listener`, `Udp`, `Http` or `Wire.h` remains
 source compatible.
 
-| Layer | Object | Implemented responsibility |
-| --- | --- | --- |
-| 1 Physical | `PhysicalLayer`, `PhysicalMedium` | Bounded frame I/O, driver attachment, interface inventory, counters, Manchester line codec |
-| 2 Data link | `DataLinkLayer` | Ethernet II addressing, padding, MTU and CRC-32 FCS |
-| 3 Network | `NetworkLayer`, `RoutingTable` | IPv4 header/checksum, longest-prefix routes, metrics and TTL-aware forwarding |
-| 4 Transport | `TransportLayer`, `ByteStream`, `Tcp`, `Listener`, `Udp`, `LocalSocket`, `LocalServer` | IPv4/IPv6 and local nonblocking sockets, typed endpoints, UDP codecs/checksums, bounded send admission |
-| 5 Session | `SessionLayer` | CSPRNG IDs, peer binding, suspend/resume/close/expiry, monotonic sequences |
-| 6 Presentation | `PresentationLayer`, `PayloadCipher`, `Aes256Gcm`, `TlsContext`, `TlsStream` | JSON/Base64, AES-256-GCM and verified TLS 1.2/1.3 streams |
-| 7 Application | `ApplicationLayer`, `RestClient`, `GraphQLClient`, `HttpRouter`, `HttpServer`, `GraphQLService`, `Peer`, `PeerConnection`, `RealtimeServer`, `RealtimeClient` | Mutual operations/events, HTTP exchange, GraphQL envelopes, native realtime sessions and room-scoped latest-value streaming |
+- Layer: 1 Physical; Object: `PhysicalLayer`, `PhysicalMedium`; Implemented responsibility: Bounded frame I/O, driver attachment, interface inventory, counters, Manchester line codec
+- Layer: 2 Data link; Object: `DataLinkLayer`; Implemented responsibility: Ethernet II addressing, padding, MTU and CRC-32 FCS
+- Layer: 3 Network; Object: `NetworkLayer`, `RoutingTable`; Implemented responsibility: IPv4 header/checksum, longest-prefix routes, metrics and TTL-aware forwarding
+- Layer: 4 Transport; Object: `TransportLayer`, `ByteStream`, `Tcp`, `Listener`, `Udp`, `LocalSocket`, `LocalServer`; Implemented responsibility: IPv4/IPv6 and local nonblocking sockets, typed endpoints, UDP codecs/checksums, bounded send admission
+- Layer: 5 Session; Object: `SessionLayer`; Implemented responsibility: CSPRNG IDs, peer binding, suspend/resume/close/expiry, monotonic sequences
+- Layer: 6 Presentation; Object: `PresentationLayer`, `PayloadCipher`, `Aes256Gcm`, `TlsContext`, `TlsStream`; Implemented responsibility: JSON/Base64, AES-256-GCM and verified TLS 1.2/1.3 streams
+- Layer: 7 Application; Object: `ApplicationLayer`, `RestClient`, `GraphQLClient`, `HttpRouter`, `HttpServer`, `GraphQLService`, `Peer`, `PeerConnection`, `RealtimeServer`, `RealtimeClient`; Implemented responsibility: Mutual operations/events, HTTP exchange, GraphQL envelopes, native realtime sessions and room-scoped latest-value streaming
 
 `TcpRelay` bridges two connected sockets in both directions, enforces pending
 byte limits and reports forwarding counters/errors.
@@ -122,15 +120,13 @@ one connection.
 
 ## Native communication interfaces
 
-| Area | Public entry points | Controls and observations |
-| --- | --- | --- |
-| IP | `IpAddress`, `IpEndpoint`, `IpSubnet`, `interfaces()` | IPv4/IPv6, scope IDs, CIDR, names/indexes/prefixes, explicit blocking forward/reverse resolution |
-| TCP | `Tcp`, `Listener`, `TcpOptions`, `ListenerOptions` | Bind/connect, IPv6-only policy, backlog, no-delay, keepalive, OS buffers, deadlines, half-close and endpoints |
-| Datagram | `Udp`, `UdpOptions`, `Datagram` | Connected peer filtering, binary/empty datagrams, multicast membership/interface/hops/loopback, IPv4 broadcast and statistics |
-| Local IPC | `LocalSocket`, `LocalServer`, `LocalEndpoint` | AF_UNIX streams, bounded paths, POSIX permissions/peer credentials, owned socket-file cleanup, Linux abstract namespace |
-| Secure streams | `TlsContext`, `TlsStream`, `TlsListener` | TLS 1.2/1.3, CA trust, hostname/SNI, ALPN, SPKI pins, certificate/key identity, mutual authentication and negotiated metadata |
-| HTTP | `Http`, `HttpRequest`, `HttpResponse`, `HeaderFields` | Methods/versions, Basic/Digest/Bearer auth, cookies, HTTP/SOCKS5 proxies, TLS policy, Unix sockets, compression, streamed transfers, progress, headers/trailers and timings |
-| Incoming HTTP | `HttpServer::listen`, `listen_tls`, `listen_local` | Shared HTTP parser/router over TCP, TLS or local streams; endpoint, secure-peer and local-credential metadata |
+- Area: IP; Public entry points: `IpAddress`, `IpEndpoint`, `IpSubnet`, `interfaces()`; Controls and observations: IPv4/IPv6, scope IDs, CIDR, names/indexes/prefixes, explicit blocking forward/reverse resolution
+- Area: TCP; Public entry points: `Tcp`, `Listener`, `TcpOptions`, `ListenerOptions`; Controls and observations: Bind/connect, IPv6-only policy, backlog, no-delay, keepalive, OS buffers, deadlines, half-close and endpoints
+- Area: Datagram; Public entry points: `Udp`, `UdpOptions`, `Datagram`; Controls and observations: Connected peer filtering, binary/empty datagrams, multicast membership/interface/hops/loopback, IPv4 broadcast and statistics
+- Area: Local IPC; Public entry points: `LocalSocket`, `LocalServer`, `LocalEndpoint`; Controls and observations: AF_UNIX streams, bounded paths, POSIX permissions/peer credentials, owned socket-file cleanup, Linux abstract namespace
+- Area: Secure streams; Public entry points: `TlsContext`, `TlsStream`, `TlsListener`; Controls and observations: TLS 1.2/1.3, CA trust, hostname/SNI, ALPN, SPKI pins, certificate/key identity, mutual authentication and negotiated metadata
+- Area: HTTP; Public entry points: `Http`, `HttpRequest`, `HttpResponse`, `HeaderFields`; Controls and observations: Methods/versions, Basic/Digest/Bearer auth, cookies, HTTP/SOCKS5 proxies, TLS policy, Unix sockets, compression, streamed transfers, progress, headers/trailers and timings
+- Area: Incoming HTTP; Public entry points: `HttpServer::listen`, `listen_tls`, `listen_local`; Controls and observations: Shared HTTP parser/router over TCP, TLS or local streams; endpoint, secure-peer and local-credential metadata
 
 `Tcp`, `LocalSocket` and `TlsStream` implement `ByteStream`: bounded writes,
 partial/exact/delimiter reads, peek, queue sizes, callbacks and I/O counters.
@@ -227,3 +223,13 @@ Temporary TLS test certificates are created under `resources/.state/` and remove
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+## Streaming downloads
+
+`ContentDownloadRequest`, `DownloadTransferPolicy`, `StreamingDownloadSession`
+and `DownloadProgressEvent` provide externally orchestrated, bounded HTTP/HTTPS
+downloads. Resumption uses a strong ETag and validates `Content-Range`; storage
+and independent-source SHA-256 checks report verified, unverified or mismatched
+results. Callers own networking, storage, timing and event ordering. See the
+[streaming download contract](docs/StreamingDownload.md) for C++ and optional
+Python integration, constraints and error handling.

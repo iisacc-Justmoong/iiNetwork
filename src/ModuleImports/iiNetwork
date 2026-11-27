@@ -9,6 +9,7 @@
 #include <iiNetwork/Error.h>
 #include <iiNetwork/Headers.h>
 #include <iiNetwork/Http.h>
+#include <iiNetwork/Download.h>
 #include <iiNetwork/Layers.h>
 #include <iiNetwork/Local.h>
 #include <iiNetwork/Network.h>

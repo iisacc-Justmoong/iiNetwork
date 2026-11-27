@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/LoadBalancer.md",
-    "sha256": "496487a91d7681a115f8f809ee2e95d0c1e3644e08f345ee8223cf94e5da7822",
-    "bytes": 9302,
-    "line_count": 132,
+    "sha256": "cb18495288f35160777914c4240c6f53e609785a4cbcea1c499e2d98bbf3e417",
+    "bytes": 9350,
+    "line_count": 130,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -352,81 +352,83 @@
     },
     {
       "id": "b000045",
-      "kind": "table",
       "start_line": 111,
-      "end_line": 118,
-      "raw": "| 범위 | 결과 |\n|---|---|\n| macOS arm64 Release 전체 빌드·CTest | 48/48 통과 |\n| Core 0.19 + Network 0.6 설치 패키지 소비자 | 31/31 통과 |\n| ASan/UBSan Network 로드 밸런서 | 1/1 통과 |\n| TSan Network 로드 밸런서 | 1/1 통과, 경합 보고 없음 |\n| 새 구현의 C++23 엄격 경고 | `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과 |\n| Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사 | 3/3 통과, 링크·대상 장치 실행은 별도 |\n",
-      "columns": [
-        "범위",
-        "결과"
-      ],
-      "rows": [
-        [
-          "macOS arm64 Release 전체 빌드·CTest",
-          "48/48 통과"
-        ],
-        [
-          "Core 0.19 + Network 0.6 설치 패키지 소비자",
-          "31/31 통과"
-        ],
-        [
-          "ASan/UBSan Network 로드 밸런서",
-          "1/1 통과"
-        ],
-        [
-          "TSan Network 로드 밸런서",
-          "1/1 통과, 경합 보고 없음"
-        ],
-        [
-          "새 구현의 C++23 엄격 경고",
-          "`-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과"
-        ],
-        [
-          "Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사",
-          "3/3 통과, 링크·대상 장치 실행은 별도"
-        ]
+      "end_line": 116,
+      "raw": "- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 48/48 통과\n- 범위: Core 0.19 + Network 0.6 설치 패키지 소비자; 결과: 31/31 통과\n- 범위: ASan/UBSan Network 로드 밸런서; 결과: 1/1 통과\n- 범위: TSan Network 로드 밸런서; 결과: 1/1 통과, 경합 보고 없음\n- 범위: 새 구현의 C++23 엄격 경고; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과\n- 범위: Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사; 결과: 3/3 통과, 링크·대상 장치 실행은 별도\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "범위: macOS arm64 Release 전체 빌드·CTest; 결과: 48/48 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: Core 0.19 + Network 0.6 설치 패키지 소비자; 결과: 31/31 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: ASan/UBSan Network 로드 밸런서; 결과: 1/1 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: TSan Network 로드 밸런서; 결과: 1/1 통과, 경합 보고 없음",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: 새 구현의 C++23 엄격 경고; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "범위: Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사; 결과: 3/3 통과, 링크·대상 장치 실행은 별도",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 119,
-      "end_line": 119,
+      "start_line": 117,
+      "end_line": 117,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 120,
-      "end_line": 124,
+      "start_line": 118,
+      "end_line": 122,
       "raw": "동일 용량의 두 대상에 1,024개 새 연결 키가 492/532로 분산되었고 세 번째 대상 추가 시\n335개 키만 새 대상으로 이동했다. 기존 두 대상 사이의 불필요한 재매핑은 없었다.\n실제 TCP 연결은 대상 드레이닝 후에도 같은 백엔드에서 두 payload를 수신했고, UDP도\n선택한 실제 loopback 백엔드에서 두 데이터그램을 수신했다. 이는 macOS 로컬 소켓의\n실행 증거이며 인터넷/WAN 성능, TLS 로드 밸런서 종료, 다른 OS 실기기 실행은 아니다.\n"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 125,
-      "end_line": 125,
+      "start_line": 123,
+      "end_line": 123,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 126,
-      "end_line": 128,
+      "start_line": 124,
+      "end_line": 126,
       "raw": "리스너/전송 종류별 서비스가 다르면 대상의 `group`과 요청의 `group`을 분리한다.\n프로토콜 키가 다르다는 이유만으로 백엔드의 지원 프로토콜을 자동 추정하지 않는다.\nTLS는 flow 식별만 제공하며 암호화·인증 정책은 기존 TlsStream/TlsContext가 담당한다.\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 129,
-      "end_line": 129,
+      "start_line": 127,
+      "end_line": 127,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 130,
-      "end_line": 132,
+      "start_line": 128,
+      "end_line": 130,
       "raw": "XML·sanitizer·설치 소비자 로그는 `build/load-routing-20261025/`, 설치 검증 패키지는\n그 아래 `stage/iiNetwork`이다. 기본 설치본은 교체하지 않았다. 작업 전 존재한\nInterfaces.md·Tls.cpp·TLS fixture/인터페이스 테스트 변경은 그대로 보존했다.\n"
     }
   ],
@@ -534,7 +536,7 @@
       },
       {
         "block_id": "b000049",
-        "line": 127,
+        "line": 125,
         "text": "프로토콜 키가 다르다는 이유만으로 백엔드의 지원 프로토콜을 자동 추정하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -550,41 +552,7 @@
         "line": 26
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000045",
-        "columns": [
-          "범위",
-          "결과"
-        ],
-        "rows": [
-          [
-            "macOS arm64 Release 전체 빌드·CTest",
-            "48/48 통과"
-          ],
-          [
-            "Core 0.19 + Network 0.6 설치 패키지 소비자",
-            "31/31 통과"
-          ],
-          [
-            "ASan/UBSan Network 로드 밸런서",
-            "1/1 통과"
-          ],
-          [
-            "TSan Network 로드 밸런서",
-            "1/1 통과, 경합 보고 없음"
-          ],
-          [
-            "새 구현의 C++23 엄격 경고",
-            "`-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과"
-          ],
-          [
-            "Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사",
-            "3/3 통과, 링크·대상 장치 실행은 별도"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",
