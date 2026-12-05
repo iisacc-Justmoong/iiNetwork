@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "docs/WindowsAddress.md",
-    "sha256": "7c49a898a820961cb8b206d0203e1814a760737625c678a8d9b2f0963580d95a",
-    "bytes": 1870,
+    "sha256": "dfc8df9ca3e3e86abb2e4f13fac5dd0e91be4e9b3e2a41c0e3fc60e528ce9401",
+    "bytes": 2164,
     "line_count": 24,
     "encoding": "utf-8",
     "language": "ko"
@@ -43,7 +43,7 @@
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 6,
-      "raw": "이름으로 지정한 IPv6 scope는 Windows IP Helper의 `if_nametoindex`로 실제 인터페이스\n인덱스에 대응한다. 해당 선언을 소유한 `iphlpapi.h`를 Address 구현에서 직접 포함한다.\nIphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다.\n[Microsoft의 선언·링크 계약](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-if_nametoindex)을 따른다.\n"
+      "raw": "이름으로 지정한 IPv6 scope는 Windows IP Helper의 `if_nametoindex`로 실제 인터페이스\n인덱스에 대응한다. 해당 선언을 소유한 `iphlpapi.h`를 Address 구현에서 직접 포함한다.\nIphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다. IPv4 멀티캐스트 인터페이스 조회는 Windows COM의 `interface` 매크로와 충돌하지 않는 로컬 이름을 사용한다. MinGW 공유 빌드는 정적 iiSDKCore의 기호를 iiNetwork DLL에서 재노출하지 않으며 공개 네트워크 API의 내보내기는 유지한다.\n[Microsoft의 선언·링크 계약](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-if_nametoindex)을 따른다.\n"
     },
     {
       "id": "b000004",
@@ -117,7 +117,7 @@
       {
         "block_id": "b000003",
         "line": 5,
-        "text": "Iphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다.",
+        "text": "Iphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다. IPv4 멀티캐스트 인터페이스 조회는 Windows COM의 `interface` 매크로와 충돌하지 않는 로컬 이름을 사용한다. MinGW 공유 빌드는 정적 iiSDKCore의 기호를 iiNetwork DLL에서 재노출하지 않으며 공개 네트워크 API의 내보내기는 유지한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },

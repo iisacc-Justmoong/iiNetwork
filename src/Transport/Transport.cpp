@@ -442,8 +442,11 @@ struct Udp::Impl
             if (index)
             {
                 bool found = false;
-                for (const auto& interface : interfaces()) if (interface.index == index && interface.family == AddressFamily::ipv4)
-                { auto address = IpAddress::parse(interface.address); if (address) { std::memcpy(&request.imr_interface, address->bytes().data(), 4); found = true; break; } }
+                // Windows COM headers define `interface` as a macro. Keep the
+                // local name distinct so the same membership lookup compiles
+                // without changing either the SDK API or the platform headers.
+                for (const auto& network_interface : interfaces()) if (network_interface.index == index && network_interface.family == AddressFamily::ipv4)
+                { auto address = IpAddress::parse(network_interface.address); if (address) { std::memcpy(&request.imr_interface, address->bytes().data(), 4); found = true; break; } }
                 if (!found) return argument("Unknown IPv4 multicast interface index");
             }
             code = setsockopt(fd, IPPROTO_IP, join ? IP_ADD_MEMBERSHIP : IP_DROP_MEMBERSHIP, reinterpret_cast<const char*>(&request), sizeof(request));

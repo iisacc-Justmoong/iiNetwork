@@ -81,6 +81,12 @@ elseif(APPLE)
 endif()
 if(BUILD_SHARED_LIBS)
     set_target_properties(iiNetwork PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    if(MINGW)
+        # GNU PE auto-export otherwise leaks symbols from static dependencies
+        # such as iiSDKCore into this DLL and causes duplicate definitions in
+        # consumers that also link the original archive.
+        target_link_options(iiNetwork PRIVATE "LINKER:--exclude-libs,ALL")
+    endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         set_target_properties(iiNetwork PROPERTIES FRAMEWORK TRUE FRAMEWORK_VERSION A
             MACOSX_FRAMEWORK_IDENTIFIER "com.iisacc.iiNetwork")
@@ -128,6 +134,11 @@ if(IINETWORK_BUILD_TESTS)
     if(WIN32)
         add_library(iiNetworkWindowsHeaderMacros OBJECT tests/windows_header_macros.cpp)
         target_link_libraries(iiNetworkWindowsHeaderMacros PRIVATE iiNetwork::iiNetwork)
+    endif()
+    if(MINGW AND BUILD_SHARED_LIBS)
+        add_test(NAME iiNetwork.WindowsExportBoundary COMMAND "${CMAKE_COMMAND}"
+            "-DNM=${CMAKE_NM}" "-DIMPORT_LIBRARY=$<TARGET_LINKER_FILE:iiNetwork>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_export_boundary.cmake")
     endif()
     add_test(NAME iiNetwork.JsonPackageContract COMMAND ${CMAKE_COMMAND}
         "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/json_package_contract.cmake")
