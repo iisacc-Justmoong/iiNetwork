@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "7704c97143700d011ea05c8a53610e5fe7e44284344449df3fd61e57c9a49431",
-    "bytes": 15390,
-    "line_count": 235,
+    "sha256": "5c16489686cab2574d797392d45d082c18a165dda362b5e02c9d0430e4c28232",
+    "bytes": 16163,
+    "line_count": 256,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -713,33 +713,91 @@
       "raw": "\n"
     },
     {
-      "id": "b000081",
-      "kind": "html",
+      "kind": "heading",
       "start_line": 218,
       "end_line": 218,
-      "raw": "<!-- workspace-docs:readme:start -->\n"
+      "raw": "## License\n",
+      "level": 2,
+      "title": "License",
+      "id": "b000081"
     },
     {
       "id": "b000082",
-      "kind": "heading",
+      "kind": "blank",
       "start_line": 219,
       "end_line": 219,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 220,
+      "end_line": 220,
+      "raw": "SPDX-License-Identifier: Apache-2.0\n",
+      "id": "b000083"
+    },
+    {
+      "id": "b000084",
+      "kind": "blank",
+      "start_line": 221,
+      "end_line": 221,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 222,
+      "end_line": 226,
+      "raw": "iiNetwork is part of the iiSDK tree and is licensed under the\n[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).\nThe copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this\ndistribution is in [NOTICE](NOTICE). The Korean statement of the same policy\nis [docs/License.md](docs/License.md).\n",
+      "id": "b000085"
+    },
+    {
+      "id": "b000086",
+      "kind": "blank",
+      "start_line": 227,
+      "end_line": 227,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 228,
+      "end_line": 230,
+      "raw": "Third-party libraries linked by this module keep their own licenses.\nOpenSSL is Apache-2.0 and libcurl uses the curl license. Neither library\nis vendored in this repository.\n",
+      "id": "b000087"
+    },
+    {
+      "id": "b000088",
+      "kind": "blank",
+      "start_line": 231,
+      "end_line": 231,
+      "raw": "\n"
+    },
+    {
+      "id": "b000089",
+      "kind": "html",
+      "start_line": 232,
+      "end_line": 232,
+      "raw": "<!-- workspace-docs:readme:start -->\n"
+    },
+    {
+      "id": "b000090",
+      "kind": "heading",
+      "start_line": 233,
+      "end_line": 233,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
     },
     {
-      "id": "b000083",
+      "id": "b000091",
       "kind": "blank",
-      "start_line": 220,
-      "end_line": 220,
+      "start_line": 234,
+      "end_line": 234,
       "raw": "\n"
     },
     {
-      "id": "b000084",
+      "id": "b000092",
       "kind": "list",
-      "start_line": 221,
-      "end_line": 224,
+      "start_line": 235,
+      "end_line": 238,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -765,41 +823,99 @@
       ]
     },
     {
-      "id": "b000085",
+      "id": "b000093",
       "kind": "html",
-      "start_line": 225,
-      "end_line": 225,
+      "start_line": 239,
+      "end_line": 239,
       "raw": "<!-- workspace-docs:readme:end -->\n"
     },
     {
-      "id": "b000086",
+      "id": "b000094",
       "kind": "blank",
-      "start_line": 226,
-      "end_line": 226,
+      "start_line": 240,
+      "end_line": 240,
       "raw": "\n"
     },
     {
-      "id": "b000087",
+      "id": "b000095",
       "kind": "heading",
-      "start_line": 227,
-      "end_line": 227,
+      "start_line": 241,
+      "end_line": 241,
       "raw": "## Streaming downloads\n",
       "level": 2,
       "title": "Streaming downloads"
     },
     {
-      "id": "b000088",
+      "id": "b000096",
       "kind": "blank",
-      "start_line": 228,
-      "end_line": 228,
+      "start_line": 242,
+      "end_line": 242,
       "raw": "\n"
     },
     {
-      "id": "b000089",
+      "id": "b000097",
       "kind": "paragraph",
-      "start_line": 229,
-      "end_line": 235,
+      "start_line": 243,
+      "end_line": 249,
       "raw": "`ContentDownloadRequest`, `DownloadTransferPolicy`, `StreamingDownloadSession`\nand `DownloadProgressEvent` provide externally orchestrated, bounded HTTP/HTTPS\ndownloads. Resumption uses a strong ETag and validates `Content-Range`; storage\nand independent-source SHA-256 checks report verified, unverified or mismatched\nresults. Callers own networking, storage, timing and event ordering. See the\n[streaming download contract](docs/StreamingDownload.md) for C++ and optional\nPython integration, constraints and error handling.\n"
+    },
+    {
+      "id": "b000098",
+      "kind": "blank",
+      "start_line": 250,
+      "end_line": 250,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 251,
+      "end_line": 251,
+      "raw": "---\n",
+      "id": "b000099"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 252,
+      "end_line": 252,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 00:30 KST · 최신 모듈 버전과 라이선스 충돌 동기화\n",
+      "id": "b000100"
+    },
+    {
+      "id": "b000101",
+      "kind": "blank",
+      "start_line": 253,
+      "end_line": 253,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 254,
+      "end_line": 254,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000102"
+    },
+    {
+      "id": "b000103",
+      "kind": "blank",
+      "start_line": 255,
+      "end_line": 255,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 256,
+      "end_line": 256,
+      "raw": "- 변경: Codex | 2026-12-10T00:30:20+09:00 | 최신 모듈 버전과 라이선스 충돌 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T00:30:20+09:00 | 최신 모듈 버전과 라이선스 충돌 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000104"
     }
   ],
   "outline": [
@@ -876,24 +992,47 @@
       "start_line": 204
     },
     {
-      "block_id": "b000082",
+      "block_id": "b000081",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "License",
+      "anchor": "license",
+      "start_line": 218
+    },
+    {
+      "block_id": "b000090",
       "parent_id": "b000001",
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 219
+      "start_line": 233
     },
     {
-      "block_id": "b000087",
+      "block_id": "b000095",
       "parent_id": "b000001",
       "level": 2,
       "title": "Streaming downloads",
       "anchor": "streaming-downloads",
-      "start_line": 227
+      "start_line": 241
+    },
+    {
+      "block_id": "b000102",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 254
     }
   ],
   "indexes": {
     "directive_candidates": [
+      {
+        "block_id": "b000013",
+        "line": 34,
+        "text": "only receive flows for which they win the hash. See [L4 load balancing](docs/LoadBalancer.md)",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
       {
         "block_id": "b000013",
         "line": 37,
@@ -909,11 +1048,32 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000025",
+        "line": 69,
+        "text": "iiNetwork 0.6.1 must be rebuilt with iiJson 0.1.2 or later; older iiNetwork",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 112,
+        "text": "traffic. Only explicitly exposed operations run, with independent receiving-side",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000043",
         "line": 113,
         "text": "authorization; accepting a connection never grants extra remote-control rights.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000049",
+        "line": 124,
+        "text": "- Area: TCP; Public entry points: `Tcp`, `Listener`, `TcpOptions`, `ListenerOptions`; Controls and observations: Bind/connect, IPv6-only policy, backlog, no-delay, keepalive, OS buffers, deadlines, half-close and endpoints",
+        "basis": "lexical_match",
+        "context": "list"
       },
       {
         "block_id": "b000065",
@@ -924,10 +1084,24 @@
       },
       {
         "block_id": "b000065",
+        "line": 176,
+        "text": "default off; opt-in redirects target HTTPS only, with five hops by default",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000065",
         "line": 182,
         "text": "pass an explicit CA file/directory when required.",
         "basis": "lexical_match",
         "context": "list"
+      },
+      {
+        "block_id": "b000075",
+        "line": 208,
+        "text": "and exported CMake targets are unchanged; installation still places only public",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [
@@ -1037,38 +1211,59 @@
         "line": 206
       },
       {
-        "block_id": "b000084",
-        "label": "AGENT.md",
-        "target": "AGENT.md",
-        "kind": "relative",
-        "line": 222
-      },
-      {
-        "block_id": "b000084",
-        "label": "documentation index",
-        "target": "docs/README.md",
+        "block_id": "b000085",
+        "label": "Apache License, Version 2.0",
+        "target": "LICENSE",
         "kind": "relative",
         "line": 223
       },
       {
-        "block_id": "b000084",
+        "block_id": "b000085",
+        "label": "NOTICE",
+        "target": "NOTICE",
+        "kind": "relative",
+        "line": 225
+      },
+      {
+        "block_id": "b000085",
+        "label": "docs/License.md",
+        "target": "docs/License.md",
+        "kind": "relative",
+        "line": 226
+      },
+      {
+        "block_id": "b000092",
+        "label": "AGENT.md",
+        "target": "AGENT.md",
+        "kind": "relative",
+        "line": 236
+      },
+      {
+        "block_id": "b000092",
+        "label": "documentation index",
+        "target": "docs/README.md",
+        "kind": "relative",
+        "line": 237
+      },
+      {
+        "block_id": "b000092",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 224
+        "line": 238
       },
       {
-        "block_id": "b000089",
+        "block_id": "b000097",
         "label": "streaming download contract",
         "target": "docs/StreamingDownload.md",
         "kind": "relative",
-        "line": 234
+        "line": 248
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

@@ -215,6 +215,20 @@ and verify a staged installed consumer after changing source/header paths.
 
 Temporary TLS test certificates are created under `resources/.state/` and removed by the CTest fixture cleanup. Curl configure probes also remove their temporary build directory. Examples are opt-in.
 
+## License
+
+SPDX-License-Identifier: Apache-2.0
+
+iiNetwork is part of the iiSDK tree and is licensed under the
+[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).
+The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
+distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
+is [docs/License.md](docs/License.md).
+
+Third-party libraries linked by this module keep their own licenses.
+OpenSSL is Apache-2.0 and libcurl uses the curl license. Neither library
+is vendored in this repository.
+
 <!-- workspace-docs:readme:start -->
 ## Documentation entry points
 
@@ -233,3 +247,10 @@ and independent-source SHA-256 checks report verified, unverified or mismatched
 results. Callers own networking, storage, timing and event ordering. See the
 [streaming download contract](docs/StreamingDownload.md) for C++ and optional
 Python integration, constraints and error handling.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 00:30 KST · 최신 모듈 버전과 라이선스 충돌 동기화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T00:30:20+09:00 | 최신 모듈 버전과 라이선스 충돌 동기화.
