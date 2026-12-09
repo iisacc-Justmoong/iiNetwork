@@ -17,19 +17,17 @@ record. Public platform code paths remain separate from execution evidence.
 
 ## Completed module checks
 
-| Check | Result |
-| --- | --- |
-| Release build with `-Wall -Wextra -Wpedantic` | Passed, no compiler warnings |
-| Release CTest suite | 24/24 passed |
-| Debug build with AddressSanitizer and UndefinedBehaviorSanitizer | Passed |
-| Sanitized CTest suite | 24/24 passed; no sanitizer findings |
-| Public headers compiled independently | 19/19 compiled |
-| Native dependency/layer boundary policy | Passed |
-| Staged `find_package(iiNetwork 0.4)` consumers | 16/16 passed |
-| Source-embedded consumer with parent imports | 2/2 passed |
-| Existing Congregation engine/native-backend tests | 2/2 passed with GUI disabled |
-| Package inventory | 19 public headers, static library, CMake exports, license and documentation; no Finder metadata or private keys |
-| Runtime dynamic dependency inspection | No Qt in iiNetwork contract executable or its iiSDKCore Runtime dependency |
+- Check: Release build with `-Wall -Wextra -Wpedantic`; Result: Passed, no compiler warnings
+- Check: Release CTest suite; Result: 24/24 passed
+- Check: Debug build with AddressSanitizer and UndefinedBehaviorSanitizer; Result: Passed
+- Check: Sanitized CTest suite; Result: 24/24 passed; no sanitizer findings
+- Check: Public headers compiled independently; Result: 19/19 compiled
+- Check: Native dependency/layer boundary policy; Result: Passed
+- Check: Staged `find_package(iiNetwork 0.4)` consumers; Result: 16/16 passed
+- Check: Source-embedded consumer with parent imports; Result: 2/2 passed
+- Check: Existing Congregation engine/native-backend tests; Result: 2/2 passed with GUI disabled
+- Check: Package inventory; Result: 19 public headers, static library, CMake exports, license and documentation; no Finder metadata or private keys
+- Check: Runtime dynamic dependency inspection; Result: No Qt in iiNetwork contract executable or its iiSDKCore Runtime dependency
 
 The twenty-four module tests comprise twenty behavioral groups, one private TLS
 fixture setup, one architecture-boundary check and two compiled examples. They exercise:

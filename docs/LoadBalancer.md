@@ -108,14 +108,12 @@ Windows·Linux 기기에서 이 변경을 실행하거나 전역 설치본을 �
 
 ### 2026-10-25 검증 기록
 
-| 범위 | 결과 |
-|---|---|
-| macOS arm64 Release 전체 빌드·CTest | 48/48 통과 |
-| Core 0.19 + Network 0.6 설치 패키지 소비자 | 31/31 통과 |
-| ASan/UBSan Network 로드 밸런서 | 1/1 통과 |
-| TSan Network 로드 밸런서 | 1/1 통과, 경합 보고 없음 |
-| 새 구현의 C++23 엄격 경고 | `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과 |
-| Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사 | 3/3 통과, 링크·대상 장치 실행은 별도 |
+- 범위: macOS arm64 Release 전체 빌드·CTest; 결과: 48/48 통과
+- 범위: Core 0.19 + Network 0.6 설치 패키지 소비자; 결과: 31/31 통과
+- 범위: ASan/UBSan Network 로드 밸런서; 결과: 1/1 통과
+- 범위: TSan Network 로드 밸런서; 결과: 1/1 통과, 경합 보고 없음
+- 범위: 새 구현의 C++23 엄격 경고; 결과: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror` 통과
+- 범위: Windows x64·Linux arm64·WASM32 pthread 새 구현 문법 검사; 결과: 3/3 통과, 링크·대상 장치 실행은 별도
 
 동일 용량의 두 대상에 1,024개 새 연결 키가 492/532로 분산되었고 세 번째 대상 추가 시
 335개 키만 새 대상으로 이동했다. 기존 두 대상 사이의 불필요한 재매핑은 없었다.

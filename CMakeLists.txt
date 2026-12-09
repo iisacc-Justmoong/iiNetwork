@@ -1,21 +1,26 @@
 cmake_minimum_required(VERSION 3.24)
-project(iiNetwork VERSION 0.6.0 LANGUAGES CXX)
+project(iiNetwork VERSION 0.6.1 LANGUAGES CXX)
 set(iiNetwork_SPDX_LICENSE "Apache-2.0")
+include(./cmake/ModuleImports.cmake)
 option(BUILD_SHARED_LIBS "Build iiNetwork shared libraries" ON)
 if(EMSCRIPTEN AND BUILD_SHARED_LIBS)
     set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS TRUE)
 endif()
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
-if(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_BINARY_DIR STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/build")
-    message(FATAL_ERROR "iiNetwork uses its repository-local build/ directory")
+set(_iinetwork_build_root "${CMAKE_CURRENT_SOURCE_DIR}/build")
+cmake_path(IS_PREFIX _iinetwork_build_root "${CMAKE_BINARY_DIR}" NORMALIZE _iinetwork_in_build)
+if(PROJECT_IS_TOP_LEVEL AND NOT _iinetwork_in_build)
+    message(FATAL_ERROR "iiNetwork build artifacts must remain within its repository-local build/ directory")
 endif()
 include(CTest)
 option(IINETWORK_BUILD_TESTS "Build iiNetwork contracts" ${PROJECT_IS_TOP_LEVEL})
 option(IINETWORK_BUILD_EXAMPLES "Build iiNetwork example" OFF)
+option(IINETWORK_BUILD_PYTHON "Build the Python streaming download API" OFF)
+set(IINETWORK_PYBIND11_SOURCE_DIR "" CACHE PATH "Optional pybind11 source directory")
 find_package(iiSDKCore 0.19 CONFIG REQUIRED GLOBAL COMPONENTS Runtime
     HINTS "$ENV{HOME}/.local/SDK/iiSDKCore")
-find_package(iiJson 0.1 CONFIG REQUIRED GLOBAL HINTS "$ENV{HOME}/.local/SDK/iiJson")
+find_package(iiJson 0.1.2 CONFIG REQUIRED GLOBAL HINTS "$ENV{HOME}/.local/SDK/iiJson")
 find_package(CURL 7.62 REQUIRED GLOBAL)
 find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto SSL GLOBAL)
 if(APPLE)
@@ -33,6 +38,7 @@ set(_network_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Error.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Presentation/Headers.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Presentation/Http.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Presentation/Download.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Layers.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Transport/Local.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Network.h"
@@ -60,6 +66,7 @@ target_sources(iiNetwork PRIVATE src/Session/WebSocket.cpp)
 target_sources(iiNetwork PRIVATE src/Transport/SocketReactor.cpp)
 target_sources(iiNetwork PRIVATE src/Security/SystemTrust.cpp)
 target_sources(iiNetwork PRIVATE src/Application/Realtime.cpp)
+target_sources(iiNetwork PRIVATE src/Presentation/Download.cpp)
 target_compile_features(iiNetwork PUBLIC cxx_std_23)
 target_include_directories(iiNetwork PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -75,6 +82,12 @@ elseif(APPLE)
 endif()
 if(BUILD_SHARED_LIBS)
     set_target_properties(iiNetwork PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    if(MINGW)
+        # GNU PE auto-export otherwise leaks symbols from static dependencies
+        # such as iiSDKCore into this DLL and causes duplicate definitions in
+        # consumers that also link the original archive.
+        target_link_options(iiNetwork PRIVATE "LINKER:--exclude-libs,ALL")
+    endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         set_target_properties(iiNetwork PROPERTIES FRAMEWORK TRUE FRAMEWORK_VERSION A
             MACOSX_FRAMEWORK_IDENTIFIER "com.iisacc.iiNetwork")
@@ -85,6 +98,32 @@ if(BUILD_SHARED_LIBS)
         set_property(TARGET iiNetwork APPEND PROPERTY INSTALL_RPATH "@loader_path")
     elseif(UNIX AND NOT EMSCRIPTEN)
         set_property(TARGET iiNetwork APPEND PROPERTY INSTALL_RPATH "$ORIGIN")
+    endif()
+endif()
+
+if(IINETWORK_BUILD_PYTHON)
+    find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter Development.Module)
+    if(IINETWORK_PYBIND11_SOURCE_DIR)
+        add_subdirectory("${IINETWORK_PYBIND11_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/pybind11" EXCLUDE_FROM_ALL)
+    else()
+        find_package(pybind11 3.0 CONFIG REQUIRED)
+    endif()
+    pybind11_add_module(iiNetworkPython MODULE src/Presentation/DownloadPython.cpp)
+    target_link_libraries(iiNetworkPython PRIVATE iiNetwork::iiNetwork)
+    # Preserve the configured SDK dependency directories for direct Python
+    # imports; the relative path still supports bundled relocatable deployments.
+    set_target_properties(iiNetworkPython PROPERTIES OUTPUT_NAME iiNetwork INSTALL_RPATH_USE_LINK_PATH TRUE)
+    if(APPLE)
+        set_target_properties(iiNetworkPython PROPERTIES INSTALL_RPATH "@loader_path/../..")
+    elseif(UNIX)
+        set_target_properties(iiNetworkPython PROPERTIES INSTALL_RPATH "$ORIGIN/../..")
+    endif()
+    install(TARGETS iiNetworkPython
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/python/iiNetwork"
+        RUNTIME DESTINATION "${CMAKE_INSTALL_LIBDIR}/python/iiNetwork")
+    if(IINETWORK_BUILD_TESTS)
+        add_test(NAME iiNetwork.download.python COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/download_python.py" "$<TARGET_FILE_DIR:iiNetworkPython>")
     endif()
 endif()
 
@@ -100,6 +139,13 @@ if(IINETWORK_BUILD_TESTS)
         add_library(iiNetworkWindowsHeaderMacros OBJECT tests/windows_header_macros.cpp)
         target_link_libraries(iiNetworkWindowsHeaderMacros PRIVATE iiNetwork::iiNetwork)
     endif()
+    if(MINGW AND BUILD_SHARED_LIBS)
+        add_test(NAME iiNetwork.WindowsExportBoundary COMMAND "${CMAKE_COMMAND}"
+            "-DNM=${CMAKE_NM}" "-DIMPORT_LIBRARY=$<TARGET_LINKER_FILE:iiNetwork>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/windows_export_boundary.cmake")
+    endif()
+    add_test(NAME iiNetwork.JsonPackageContract COMMAND ${CMAKE_COMMAND}
+        "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/json_package_contract.cmake")
     add_test(NAME iiNetwork.SourceLayout COMMAND ${CMAKE_COMMAND}
         "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/source_layout.cmake")
     add_executable(iiNetworkTransportAllocation tests/transport_allocation.cpp)
@@ -192,13 +238,21 @@ if(IINETWORK_BUILD_TESTS)
     target_link_libraries(iiNetworkHttpEvents PRIVATE iiNetwork::iiNetwork)
     add_test(NAME iiNetwork.http.events COMMAND iiNetworkHttpEvents)
     set_tests_properties(iiNetwork.http.events PROPERTIES TIMEOUT 30)
+    add_executable(iiNetworkDownloadTests tests/download.cpp)
+    target_link_libraries(iiNetworkDownloadTests PRIVATE iiNetwork::iiNetwork OpenSSL::Crypto)
+    add_test(NAME iiNetwork.download COMMAND iiNetworkDownloadTests)
+    set_tests_properties(iiNetwork.download PROPERTIES TIMEOUT 30)
+    add_executable(iiNetworkDownloadIntegration tests/download_integration.cpp)
+    target_link_libraries(iiNetworkDownloadIntegration PRIVATE iiNetwork::iiNetwork OpenSSL::Crypto)
+    add_test(NAME iiNetwork.download.integration COMMAND iiNetworkDownloadIntegration)
+    set_tests_properties(iiNetwork.download.integration PROPERTIES TIMEOUT 30)
     foreach(_case duplex lifecycle policy protocol transports)
         add_test(NAME iiNetwork.peers.${_case} COMMAND iiNetworkPeers ${_case} "${_network_fixture}")
         set_tests_properties(iiNetwork.peers.${_case} PROPERTIES TIMEOUT 30)
     endforeach()
     set_tests_properties(iiNetwork.peers.transports PROPERTIES FIXTURES_REQUIRED iiNetworkTls)
     set(_header_checks)
-    foreach(_header Error Network Address ByteStream Transport Local Security Tls Headers Http Wire Layers Session Presentation Application Relay Server Stack Peer WebSocket Realtime)
+    foreach(_header Error Network Address ByteStream Transport Local Security Tls Headers Http Download Wire Layers Session Presentation Application Relay Server Stack Peer WebSocket Realtime)
         set(_check "${CMAKE_CURRENT_BINARY_DIR}/header-checks/${_header}.cpp")
         configure_file(cmake/header.cpp.in "${_check}" @ONLY)
         list(APPEND _header_checks "${_check}")

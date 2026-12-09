@@ -2,7 +2,7 @@
 
 이름으로 지정한 IPv6 scope는 Windows IP Helper의 `if_nametoindex`로 실제 인터페이스
 인덱스에 대응한다. 해당 선언을 소유한 `iphlpapi.h`를 Address 구현에서 직접 포함한다.
-Iphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다.
+Iphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다. IPv4 멀티캐스트 인터페이스 조회는 Windows COM의 `interface` 매크로와 충돌하지 않는 로컬 이름을 사용한다. MinGW 공유 빌드는 정적 iiSDKCore의 기호를 iiNetwork DLL에서 재노출하지 않으며 공개 네트워크 API의 내보내기는 유지한다.
 [Microsoft의 선언·링크 계약](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-if_nametoindex)을 따른다.
 
 `iiNetwork.interfaces.address`는 실제 loopback의 인덱스와 OS 이름 변환을 사용하여
