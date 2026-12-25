@@ -37,6 +37,21 @@ int main() {
         check(::send(sockets[1],"c",1,0)==1,"send after cancellation failed");
         std::this_thread::sleep_for(20ms); loop.poll();
         check(calls==2,"cancelled watch delivered a callback");
+        // A low-level callback that failed before consuming readiness is
+        // paused until an explicit rearm. Other registrations keep running.
+        auto retry=detail::SocketWatch::create(loop,sockets[0],[&](short) {
+            if(++calls==3) throw std::runtime_error("failed watch");
+            char value=0;
+            if(::recv(sockets[0],&value,1,0)!=1||value!='c') throw std::runtime_error("lost pending byte");
+        });
+        check(retry&&retry->kick(),"cannot schedule failing watch");
+        loop.poll();
+        check(calls==3 && loop.failure_count()==1 && retry->set_interest(true,false),
+              "one watch error permanently removed its registration");
+        const auto retry_by=ii::runtime::Clock::now()+2s;
+        while(calls<4 && ii::runtime::Clock::now()<retry_by) {loop.poll();std::this_thread::yield();}
+        check(calls==4 && loop.failure_count()==1,"watch did not recover on explicit rearm");
+        retry.reset();
         ii::runtime::EventLoop transport_loop;
         Listener listener(transport_loop); std::unique_ptr<Tcp> accepted;
         listener.accepted=[&](auto client) { accepted=std::move(client); };
@@ -60,5 +75,20 @@ int main() {
         std::this_thread::sleep_for(80ms); realtime_loop.poll();
         check(realtime.pending_tickets()==0,"ticket expiration was not scheduled");
 #endif
+        // A UDP observer error follows a committed receive. The next
+        // datagram must use the same socket without replay or manual reset.
+        ii::runtime::EventLoop datagram_loop;
+        Udp receiver(datagram_loop),sender(datagram_loop);
+        check(receiver.bind("127.0.0.1") && sender.bind("127.0.0.1"),"local datagram setup failed");
+        unsigned messages=0;
+        receiver.received=[&](const auto&){
+            if(++messages==1) throw std::runtime_error("bad input observer");
+        };
+        for(unsigned count=1;count<=2;++count) {
+            check(sender.send("event","127.0.0.1",receiver.port()),"local datagram not sent");
+            const auto by=ii::runtime::Clock::now()+3s;
+            while(messages<count&&ii::runtime::Clock::now()<by){datagram_loop.poll();std::this_thread::yield();}
+        }
+        check(messages==2&&datagram_loop.failure_count()==1,"failed observer disabled later UDP events");
     } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
 }

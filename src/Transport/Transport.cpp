@@ -16,6 +16,15 @@ using native::Handle;
 using native::invalid;
 namespace
 {
+// A committed receive, accept or write cannot be replayed safely. Capture
+// the weak diagnostic endpoint before calling user code, which may destroy
+// the transport or replace its callback. Keep the socket pump operational.
+template<class Notify>
+void notify_observer(runtime::EventLoop& loop, Notify&& notify) noexcept {
+    auto sender=loop.sender();
+    try { std::forward<Notify>(notify)(); }
+    catch (...) { (void)sender.report_failure(std::current_exception()); }
+}
 auto argument(std::string message) { return detail::fail(Layer::transport, ErrorCode::invalid_argument, std::move(message)); }
 Result<void> socket_option(Handle fd, int level, int name, int value)
 {
@@ -132,8 +141,8 @@ struct Tcp::Impl
             state = message.empty() ? SocketState::closed : SocketState::failed; error = std::move(message);
             auto failure = owner->failed;
             auto disconnect = owner->disconnected;
-            if (!error.empty() && failure) failure(error);
-            if (alive && disconnect) disconnect();
+            if (!error.empty() && failure) notify_observer(loop,[&]{ failure(error); });
+            if (alive && disconnect) notify_observer(loop,[&]{ disconnect(); });
         }
         bool refresh()
         {
@@ -169,7 +178,7 @@ struct Tcp::Impl
                 if (getsockopt(fd, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&code), &length) || code)
                 { finish(std::system_category().message(code ? code : native::last_error())); return; }
                 state = SocketState::connected; last_activity = now; capture();
-                auto callback = owner->connected; if (callback) callback();
+                notify_observer(loop,[&]{ auto callback=owner->connected; if(callback)callback(); });
                 if (!alive || fd == invalid) return;
             }
             if (options.stream.idle_timeout.count() && now - last_activity >= options.stream.idle_timeout)
@@ -182,9 +191,9 @@ struct Tcp::Impl
                 {
                     front.offset += n; queued -= n; statistics.written_bytes += n; ++statistics.write_operations; last_activity = now;
                     if (front.offset == front.bytes->size()) outgoing.pop_front();
-                    auto written = owner->bytes_written; if (written) written(n);
+                    notify_observer(loop,[&]{ auto written=owner->bytes_written; if(written)written(n); });
                     if (!alive || fd == invalid) return;
-                    if (!queued) { auto callback = owner->drained; if (callback) callback(); }
+                    if (!queued) { notify_observer(loop,[&]{ auto callback=owner->drained; if(callback)callback(); }); }
                     if (!alive || fd == invalid) return;
                 }
                 else if (n < 0 && !native::pending(native::last_error())) { finish(std::system_category().message(native::last_error())); return; }
@@ -203,13 +212,13 @@ struct Tcp::Impl
                 {
                     read_open = false;
                     if (!options.stream.allow_half_close || !write_open) { finish(); return; }
-                    auto callback = owner->read_closed; if (callback) callback(); return;
+                    notify_observer(loop,[&]{ auto callback=owner->read_closed; if(callback)callback(); }); return;
                 }
                 if (n < 0) { if (!native::pending(native::last_error())) finish(std::system_category().message(native::last_error())); return; }
                 if (incoming.size() > options.stream.receive_bytes || static_cast<std::size_t>(n) > options.stream.receive_bytes - incoming.size())
                 { finish("Receive limit exceeded"); return; }
                 incoming.append(bytes.data(), n); statistics.received_bytes += n; ++statistics.read_operations; last_activity = now;
-                auto callback = owner->readable; if (callback) callback();
+                notify_observer(loop,[&]{ auto callback=owner->readable; if(callback)callback(); });
             }
         }
     };
@@ -338,7 +347,7 @@ struct Listener::Impl
     void close() { watch.reset(); native::close(std::exchange(fd, invalid)); binding.cleanup(); endpoint.reset(); path.clear(); }
     void fail() {
         error="Socket readiness monitor failed"; auto callback=failure; auto message=error;
-        close(); if(alive && callback) callback(std::move(message));
+        close(); if(alive && callback) notify_observer(loop,[&]{callback(std::move(message));});
     }
 };
 Listener::Listener(runtime::EventLoop& loop) : p_(std::make_shared<Impl>(loop, this)) {}
@@ -370,7 +379,7 @@ Result<void> Listener::listen(IpEndpoint endpoint, ListenerOptions options)
             s.fd = fd; s.local = p.local; s.options = p.options.accepted_socket; s.state = SocketState::connected;
             s.started = s.last_activity = runtime::Clock::now(); s.capture();
             if (!tcp_options(fd, s.options, p.local) || !stream->p_->start()) continue;
-            auto callback = p.owner->accepted; if (callback) callback(std::move(stream));
+            notify_observer(p.loop,[&]{ auto callback=p.owner->accepted; if(callback)callback(std::move(stream)); });
         }
     });
     if (!p.watch || !p.watch->set_interest(true,false)) { close(); return detail::fail(Layer::transport, ErrorCode::unavailable, "Core listener dispatch admission failed"); }
@@ -406,7 +415,7 @@ Result<void> Listener::listen_local(std::string_view path, bool abstract, int ba
             s.fd = fd; s.local = true; s.options = p.options.accepted_socket; s.state = SocketState::connected;
             s.started = s.last_activity = runtime::Clock::now(); s.capture();
             if (!client->p_->start()) continue;
-            auto callback = p.owner->accepted; if (callback) callback(std::move(client));
+            notify_observer(p.loop,[&]{ auto callback=p.owner->accepted; if(callback)callback(std::move(client)); });
         }
     });
     if (!p.watch || !p.watch->set_interest(true,false)) { close(); return detail::fail(Layer::transport, ErrorCode::unavailable, "Core local listener dispatch admission failed"); }
@@ -484,7 +493,7 @@ bool Udp::start_receiving()
         auto keep = weak.lock(); if (!keep) return; auto& p = *keep;
         if(events & POLLNVAL) {
             p.error="Socket readiness monitor failed"; auto message=p.error; auto callback=p.owner->failed;
-            p.owner->close(); if(p.alive && callback) callback(std::move(message)); return;
+            p.owner->close(); if(p.alive && callback) notify_observer(p.loop,[&]{callback(std::move(message));}); return;
         }
         for (unsigned i = 0; i < 64 && p.alive && p.fd != invalid && native::ready(p.fd, false); ++i)
         {
@@ -493,10 +502,12 @@ bool Udp::start_receiving()
             if (count < 0) break;
             auto endpoint = native::endpoint(sender.data()); if (!endpoint) continue;
             if (static_cast<std::size_t>(count) > p.options.maximum_datagram_bytes)
-            { p.error = "UDP datagram exceeds receive bound"; auto failure = p.owner->failed; if (failure) failure(p.error); continue; }
+            { p.error = "UDP datagram exceeds receive bound"; notify_observer(p.loop,[&]{ auto failure=p.owner->failed; if(failure)failure(p.error); }); continue; }
             p.statistics.received_bytes += count; ++p.statistics.read_operations;
-            auto callback = p.owner->received;
-            if (callback) callback({std::string(bytes.data(), count), endpoint->address.string(), endpoint->port, *endpoint});
+            notify_observer(p.loop,[&]{
+                auto callback=p.owner->received;
+                if(callback)callback({std::string(bytes.data(), count), endpoint->address.string(), endpoint->port, *endpoint});
+            });
         }
     });
     if (!p_->watch || !p_->watch->set_interest(true,false)) { p_->error = "Core UDP dispatch admission failed"; close(); return false; }

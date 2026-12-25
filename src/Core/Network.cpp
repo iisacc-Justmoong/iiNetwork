@@ -58,25 +58,38 @@ HttpVersion http_version(long value)
 }
 namespace detail
 {
-bool http_url(std::string_view url)
+bool http_url(std::string_view url, std::string* direct_ipv4)
 {
+    if(direct_ipv4) direct_ipv4->clear();
     if (url.empty() || url.size() > 65536) return false;
     for (unsigned char c : url) if (c <= 32 || c == 127 || c == '\\') return false;
     auto parsed = std::unique_ptr<CURLU, decltype(&curl_url_cleanup)>(curl_url(), curl_url_cleanup);
     if (!parsed || curl_url_set(parsed.get(), CURLUPART_URL, std::string(url).c_str(), 0) != CURLUE_OK) return false;
-    auto part = [&](CURLUPart key) -> std::optional<std::string>
+    auto part = [&](CURLUPart key, unsigned flags=0) -> std::optional<std::string>
     {
         char* raw = nullptr;
-        if (curl_url_get(parsed.get(), key, &raw, 0) != CURLUE_OK) return {};
-        std::string value(raw); curl_free(raw); return value;
+        if (curl_url_get(parsed.get(), key, &raw, flags) != CURLUE_OK) return {};
+        const std::unique_ptr<char,decltype(&curl_free)> storage(raw,&curl_free);
+        return std::string(raw);
     };
     auto scheme = part(CURLUPART_SCHEME), host = part(CURLUPART_HOST);
-    return scheme && (*scheme == "http" || *scheme == "https") && host && !host->empty() &&
-           !part(CURLUPART_USER) && !part(CURLUPART_PASSWORD) && !part(CURLUPART_FRAGMENT);
+    if (!scheme || (*scheme!="http" && *scheme!="https") || !host || host->empty() ||
+        part(CURLUPART_USER) || part(CURLUPART_PASSWORD) || part(CURLUPART_FRAGMENT)) return false;
+#if LIBCURL_VERSION_NUM >= 0x074B00
+    // An asynchronous resolver can schedule a wake after the first write even
+    // for a literal. Supply only the exact numeric host and port. '+' gives
+    // the entry normal cache expiry, including for reused multi handles.
+    if (direct_ipv4 && host->find_first_not_of("0123456789.")==std::string::npos &&
+        IpAddress::parse(*host)) {
+        if (auto port=part(CURLUPART_PORT,CURLU_DEFAULT_PORT))
+            *direct_ipv4="+"+*host+":"+*port+":"+*host;
+    }
+#endif
+    return true;
 }
-bool http_request(const HttpRequest& request)
+bool http_request(const HttpRequest& request, std::string* direct_ipv4)
 {
-    if (!http_url(request.url) || !token(request.method) || request.headers.size() > 128 ||
+    if (!http_url(request.url,direct_ipv4) || !token(request.method) || request.headers.size() > 128 ||
         request.timeout.count() <= 0 || request.timeout.count() > std::numeric_limits<long>::max() ||
         request.initial_response_timeout.count() < 0 || request.inactivity_timeout.count() < 0 ||
         request.timeout > std::chrono::hours(24 * 365) || request.initial_response_timeout > std::chrono::hours(24 * 365) ||
@@ -123,10 +136,12 @@ bool http_request(const HttpRequest& request)
 struct Http::Impl : std::enable_shared_from_this<Http::Impl>
 {
     runtime::EventLoop& loop;
+    const runtime::EventLoop::Sender diagnostics;
     CURLM* multi = nullptr;
     CURLSH* share = nullptr;
     CURL* easy = nullptr;
     curl_slist* headers = nullptr;
+    curl_slist* resolved = nullptr;
     runtime::TaskToken curl_timer, response_timer;
     std::optional<runtime::Clock::time_point> response_deadline;
     std::map<curl_socket_t,std::unique_ptr<detail::SocketWatch>> sockets;
@@ -142,7 +157,15 @@ struct Http::Impl : std::enable_shared_from_this<Http::Impl>
     std::optional<TransferProgress> last_transfer;
     bool headers_complete = false;
     bool alive = true, performing = false, stop_requested = false, clearing = false, reactor_error = false;
-    explicit Impl(runtime::EventLoop& l) : loop(l)
+    // Copy before calling out. An observer can cancel, replace the request
+    // or destroy its owner, while drive retains just this transfer state.
+    template<class Callback, class... Args>
+    void observe(const Callback& source, Args... args) noexcept
+    {
+        try { auto callback=source; if(callback) callback(args...); }
+        catch (...) { (void)diagnostics.report_failure(std::current_exception()); }
+    }
+    explicit Impl(runtime::EventLoop& l) : loop(l), diagnostics(l.sender())
     {
         initialize_curl();
         multi = curl_multi_init();
@@ -160,6 +183,7 @@ struct Http::Impl : std::enable_shared_from_this<Http::Impl>
             curl_easy_cleanup(previous);
         }
         sockets.clear();
+        curl_slist_free_all(resolved); resolved=nullptr;
         curl_slist_free_all(headers);
         headers = nullptr;
         std::fill(request.body.begin(), request.body.end(), '\0');
@@ -307,15 +331,14 @@ struct Http::Impl : std::enable_shared_from_this<Http::Impl>
             finish(message ? message->data.result : CURLE_FAILED_INIT); return;
         }
         const auto got=progress_received,total=progress_total;
-        auto on_progress=request.progress;
         if(got!=last_progress || total!=last_progress_total) {
-            last_progress=got; last_progress_total=total; if(on_progress) on_progress(got,total);
+            last_progress=got; last_progress_total=total; observe(request.progress,got,total);
         }
         if(!alive || !easy || stop_requested || generation!=epoch) return;
         const bool changed=!last_transfer || last_transfer->download_total!=progress.download_total ||
             last_transfer->downloaded!=progress.downloaded || last_transfer->upload_total!=progress.upload_total ||
             last_transfer->uploaded!=progress.uploaded;
-        if(changed) { last_transfer=progress; auto callback=request.transfer_progress; if(callback) callback(progress); }
+        if(changed) { last_transfer=progress; observe(request.transfer_progress,progress); }
         if(alive && easy && !stop_requested && generation==epoch && !refresh_deadline()) {
             response.error="HTTP deadline admission failed"; finish(CURLE_FAILED_INIT);
         }
@@ -332,7 +355,9 @@ Http::~Http()
 bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completion)
 {
     p_->last_error.reset();
-    if (busy() || !completion || !detail::http_request(request))
+    std::string direct_ipv4;
+    const bool direct=request.proxy.type==ProxyType::disabled && request.unix_socket_path.empty();
+    if (busy() || !completion || !detail::http_request(request,direct ? &direct_ipv4 : nullptr))
     { p_->last_error = Error{ErrorCode::invalid_argument, Layer::application, "HTTP request is busy, invalid or lacks a completion"}; return false; }
     if (request.tls.trusted_certificate_sha256 || !request.tls.identity.certificate_chain_pem.empty())
     { p_->last_error = Error{ErrorCode::unsupported, Layer::application, "In-memory identities and exact certificate trust require native TlsContext/TlsStream"}; return false; }
@@ -360,6 +385,11 @@ bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completi
     auto option = [&](CURLoption name, auto value) { if (configuration == CURLE_OK) configuration = curl_easy_setopt(p.easy, name, value); };
     if (p.request.enable_cookies) option(CURLOPT_SHARE, p.share);
     option(CURLOPT_HTTP_VERSION, curl_http_version(p.request.version));
+    if (!direct_ipv4.empty()) {
+        p.resolved=curl_slist_append(nullptr,direct_ipv4.c_str());
+        if (p.resolved) option(CURLOPT_RESOLVE,p.resolved);
+        else configuration=CURLE_OUT_OF_MEMORY;
+    }
     option(CURLOPT_SSL_VERIFYPEER, 1L); option(CURLOPT_SSL_VERIFYHOST, 2L);
     long tls_min = p.request.tls.minimum == TlsVersion::tls1_2 ? CURL_SSLVERSION_TLSv1_2 : CURL_SSLVERSION_TLSv1_3;
     long tls_max = p.request.tls.maximum == TlsVersion::tls1_2 ? CURL_SSLVERSION_MAX_TLSv1_2 : CURL_SSLVERSION_MAX_TLSv1_3;
@@ -413,10 +443,18 @@ bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completi
         curl_easy_setopt(p.easy, CURLOPT_POSTFIELDSIZE_LARGE,
                          static_cast<curl_off_t>(p.request.body.size()));
     }
-    for (const auto& [key, value] : p.request.headers)
-        p.headers = curl_slist_append(p.headers, (key + ": " + value).c_str());
-    for (const auto& [key, value] : p.request.header_fields.entries())
-        p.headers = curl_slist_append(p.headers, (key + ": " + value).c_str());
+    // A failed append leaves the old list owned by the caller. Never send
+    // the remaining headers as a partial request or lose the cleanup handle.
+    auto append_headers=[&](const auto& fields) {
+        for (const auto& [key,value]:fields) {
+            if (configuration!=CURLE_OK) break;
+            auto* next=curl_slist_append(p.headers,(key+": "+value).c_str());
+            if (!next) { configuration=CURLE_OUT_OF_MEMORY; break; }
+            p.headers=next;
+        }
+    };
+    append_headers(p.request.headers);
+    append_headers(p.request.header_fields.entries());
     if (p.request.upload)
     {
         if (p.request.method == "POST") { option(CURLOPT_POST, 1L); option(CURLOPT_POSTFIELDSIZE_LARGE, p.request.upload_size ? static_cast<curl_off_t>(*p.request.upload_size) : curl_off_t(-1)); }
@@ -427,7 +465,7 @@ bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completi
             auto& p = *static_cast<Impl*>(raw);
             if (p.stop_requested || !p.alive || (size && count > std::numeric_limits<std::size_t>::max() / size)) return CURL_READFUNC_ABORT;
             try { auto callback = p.request.upload; auto written = callback(output, size * count); return p.stop_requested || !p.alive || written > size * count ? CURL_READFUNC_ABORT : written; }
-            catch (...) { return CURL_READFUNC_ABORT; }
+            catch (...) { (void)p.diagnostics.report_failure(std::current_exception()); return CURL_READFUNC_ABORT; }
         });
     }
     curl_easy_setopt(p.easy, CURLOPT_HTTPHEADER, p.headers);
@@ -449,22 +487,18 @@ bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completi
             if (n)
                 p.last_received = runtime::Clock::now();
             if (p.stop_requested || !p.alive) return 0;
-            if (p.request.consume)
+            try
             {
-                try
-                {
-                    auto consume = p.request.consume;
-                    if (!consume(std::string_view(data, n)) || p.stop_requested || !p.alive)
+                if (auto consume=p.request.consume) {
+                    if (!consume(std::string_view(data,n)) || p.stop_requested || !p.alive)
                         return 0;
-                }
-                catch (...)
-                {
-                    return 0;
-                }
+                } else p.response.body.append(data,n);
+                return n;
             }
-            else
-                p.response.body.append(data, n);
-            return n;
+            catch (...) {
+                (void)p.diagnostics.report_failure(std::current_exception());
+                return 0;
+            }
         });
     curl_easy_setopt(p.easy, CURLOPT_NOPROGRESS, 0L);
     curl_easy_setopt(p.easy, CURLOPT_XFERINFODATA, &p);
@@ -492,39 +526,47 @@ bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completi
             if (n > 64 * 1024 - p.header_received)
             { p.response.too_large = true; return 0; }
             p.header_received += n;
-            std::string line(data, n);
-            if (line.starts_with("HTTP/"))
-            {
-                p.response.headers.clear(); p.response.header_fields.clear(); p.response.trailers.clear(); p.headers_complete = false;
-                auto space = line.find(' ');
-                if (space != line.npos) std::from_chars(line.data() + space + 1, line.data() + line.size(), p.response.status);
+            // Never unwind through libcurl, including header allocation and
+            // parsing failures. Returning a short count fails only this request.
+            try {
+                std::string line(data, n);
+                if (line.starts_with("HTTP/"))
+                {
+                    p.response.headers.clear(); p.response.header_fields.clear(); p.response.trailers.clear(); p.headers_complete = false;
+                    auto space = line.find(' ');
+                    if (space != line.npos) std::from_chars(line.data() + space + 1, line.data() + line.size(), p.response.status);
+                }
+                if ((line == "\r\n" || line == "\n") && !p.headers_complete)
+                {
+                    p.headers_complete = true;
+                    auto callback=p.request.received_headers;
+                    if (callback && (!callback(p.response.status,p.response.header_fields) ||
+                                     p.stop_requested || !p.alive)) return 0;
+                }
+                auto colon = line.find(':');
+                if (colon != std::string::npos)
+                {
+                    auto key = line.substr(0, colon);
+                    for (auto& c : key)
+                        if (c >= 'A' && c <= 'Z')
+                            c += 32;
+                    auto value = line.substr(colon + 1);
+                    while (!value.empty() && (value.front() == ' ' || value.front() == '\t'))
+                        value.erase(0, 1);
+                    while (!value.empty() &&
+                           (value.back() == '\r' || value.back() == '\n' || value.back() == ' '))
+                        value.pop_back();
+                    if (p.response.headers.size() >= 128 && !p.response.headers.contains(key))
+                        return 0;
+                    auto& fields = p.headers_complete ? p.response.trailers : p.response.header_fields;
+                    if (!fields.append(key, value)) { p.response.too_large = true; return 0; }
+                    p.response.headers.insert_or_assign(std::move(key), std::move(value));
+                }
+                return n;
+            } catch (...) {
+                (void)p.diagnostics.report_failure(std::current_exception());
+                return 0;
             }
-            if ((line == "\r\n" || line == "\n") && !p.headers_complete)
-            {
-                p.headers_complete = true;
-                try { auto callback = p.request.received_headers; if (callback && (!callback(p.response.status, p.response.header_fields) || p.stop_requested || !p.alive)) return 0; }
-                catch (...) { return 0; }
-            }
-            auto colon = line.find(':');
-            if (colon != std::string::npos)
-            {
-                auto key = line.substr(0, colon);
-                for (auto& c : key)
-                    if (c >= 'A' && c <= 'Z')
-                        c += 32;
-                auto value = line.substr(colon + 1);
-                while (!value.empty() && (value.front() == ' ' || value.front() == '\t'))
-                    value.erase(0, 1);
-                while (!value.empty() &&
-                       (value.back() == '\r' || value.back() == '\n' || value.back() == ' '))
-                    value.pop_back();
-                if (p.response.headers.size() >= 128 && !p.response.headers.contains(key))
-                    return 0;
-                auto& fields = p.headers_complete ? p.response.trailers : p.response.header_fields;
-                if (!fields.append(key, value)) { p.response.too_large = true; return 0; }
-                p.response.headers.insert_or_assign(std::move(key), std::move(value));
-            }
-            return n;
         });
     if (configuration != CURLE_OK || !p.configure_reactor()) {
         p.last_error = Error{ErrorCode::unsupported, Layer::application,

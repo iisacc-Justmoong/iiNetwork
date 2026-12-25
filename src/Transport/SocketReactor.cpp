@@ -79,6 +79,15 @@ public:
     short take(const std::shared_ptr<SocketWatchState>& state) {
         std::lock_guard lock(mutex_); return std::exchange(state->events,short{});
     }
+    // A low-level callback may fail before consuming the pending readiness.
+    // Pause only that registration until its owner explicitly rearms it.
+    // Automatically retrying here could spin forever on an unread socket.
+    void pause(const std::shared_ptr<SocketWatchState>& state) {
+        std::lock_guard lock(mutex_);
+        if(state->removed || stopping_) return;
+        state->pending=false; state->armed=false; state->desired=0;
+        state->events=0; ++state->version; wake();
+    }
     void complete(const std::shared_ptr<SocketWatchState>& state) {
         std::lock_guard lock(mutex_);
         if(state->removed || stopping_) return;
@@ -205,7 +214,11 @@ std::unique_ptr<SocketWatch> SocketWatch::create(runtime::EventLoop& loop,native
             auto keep=weak.lock(); if(!keep) return;
             auto& reactor=SocketReactor::instance(); const auto events=reactor.take(keep);
             try { keep->callback(events); }
-            catch (...) { reactor.remove(keep); throw; }
+            catch (...) {
+                reactor.pause(keep);
+                (void)keep->sender.report_failure(std::current_exception());
+                return;
+            }
             reactor.complete(keep);
         });
         if(!submitted) return {};
