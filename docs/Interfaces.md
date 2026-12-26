@@ -71,8 +71,9 @@ Callbacks are `connected`, `readable`, `bytes_written`, `drained`, `read_closed`
 `failed(message)` and `disconnected`. They may close/destroy their own object;
 destruction suppresses later callbacks. Written bytes have reached the native
 send path or OpenSSL plaintext write path; drained means no queued work remains.
-Neither event acknowledges remote application processing. Application callbacks
-should not throw; exception policy belongs at the application's loop boundary.
+Neither event acknowledges remote application processing. Socket observer
+exceptions are reported to the associated event loop. They cannot unwind
+through the transport or prevent a later independent notification.
 
 `StreamOptions` defaults to the legacy 513 MiB receive/send ceilings, a 10 second
 connect deadline, disabled idle deadline and `allow_half_close = false`. Set
@@ -341,3 +342,16 @@ TLS 핸드셰이크 중 인증서 검증이 실패하면 실패 콜백과 `error
 설치 설정의 `iiNetwork_HTTP_SERVER_LIFECYCLE`은 이 계약과 `ServerLimits` 레이아웃을 함께 제공하는 패키지의 기능 표시이다. iiWebServer는 동일 버전의 오래된 설치본과 새 HTTP 라이브러리가 섞이지 않도록 이 표시를 확인한다. 정적 라이브러리와 공개 헤더는 같은 빌드에서 설치하고 소비자는 함께 재빌드한다.
 
 iiNetwork 0.6.1은 독립 값 트리와 오류·제한 구조를 가진 iiJson 0.1.2 이상으로 빌드한다. 이전 iiJson 값 레이아웃으로 컴파일된 iiNetwork 0.6.0 설치본은 같은 공개 API처럼 보여도 새 iiJson과 바이너리 호환을 가정할 수 없으므로, 두 라이브러리와 소비자를 함께 다시 빌드한다. 설치 CMake 패키지도 최소 iiJson 버전을 요구한다.
+
+## 소켓 알림과 HTTP 데이터 처리
+
+- 연결, 수신, 쓰기 완료, 연결 종료 등의 관찰자가 예외를 던지면 연결된 이벤트 루프가 실패를 기록한다. 다음 알림 전에 소켓이 여전히 유효한지 확인한다. 이미 보낸 바이트를 다시 쓰지 않는다.
+- 업로드 데이터 공급, 응답 헤더 처리 또는 본문 소비가 실패하면 libcurl의 해당 콜백이 중단을 나타내는 값을 반환하고 해당 전송이 실패한다. C 경계를 넘어 C++ 예외를 전달하지 않는다.
+- 완료 통지를 처리하다 발생한 예외는 루프를 통해 관찰한다. 완료된 요청의 결과를 중복 전달하지 않는다. 취소와 연결 해제는 각 API의 기존 수명 규칙을 따른다.
+
+---
+수정: Codex (GPT-6) · 2026-12-26 00:09 KST · 소켓 관찰자와 HTTP 전송 콜백의 실패 범위 및 진단 전달 방식을 기록한다.
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-26T00:09:13+09:00 | 소켓 관찰자와 HTTP 전송 콜백의 실패 범위 및 진단 전달 방식을 기록한다.
