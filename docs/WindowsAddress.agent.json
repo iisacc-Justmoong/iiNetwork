@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/WindowsAddress.md",
-    "sha256": "dfc8df9ca3e3e86abb2e4f13fac5dd0e91be4e9b3e2a41c0e3fc60e528ce9401",
-    "bytes": 2164,
-    "line_count": 24,
+    "sha256": "3ead999a9abcf115a57547bbe7c411bfb33f28ee0ebdcb24fe55882ff0e20291",
+    "bytes": 3661,
+    "line_count": 41,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -39,67 +39,199 @@
       "raw": "\n"
     },
     {
-      "id": "b000003",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 3,
-      "end_line": 6,
-      "raw": "이름으로 지정한 IPv6 scope는 Windows IP Helper의 `if_nametoindex`로 실제 인터페이스\n인덱스에 대응한다. 해당 선언을 소유한 `iphlpapi.h`를 Address 구현에서 직접 포함한다.\nIphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다. IPv4 멀티캐스트 인터페이스 조회는 Windows COM의 `interface` 매크로와 충돌하지 않는 로컬 이름을 사용한다. MinGW 공유 빌드는 정적 iiSDKCore의 기호를 iiNetwork DLL에서 재노출하지 않으며 공개 네트워크 API의 내보내기는 유지한다.\n[Microsoft의 선언·링크 계약](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-if_nametoindex)을 따른다.\n"
+      "end_line": 3,
+      "raw": "## Windows x64 설치와 헤더 호환성\n",
+      "level": 2,
+      "title": "Windows x64 설치와 헤더 호환성",
+      "id": "b000003"
     },
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 7,
-      "end_line": 7,
+      "start_line": 4,
+      "end_line": 4,
       "raw": "\n"
     },
     {
-      "id": "b000005",
       "kind": "paragraph",
-      "start_line": 8,
-      "end_line": 10,
-      "raw": "`iiNetwork.interfaces.address`는 실제 loopback의 인덱스와 OS 이름 변환을 사용하여\n이름 scope와 숫자 scope가 같은 주소·scope 값을 만드는지 확인한다. 존재하지 않는\n이름은 계속 거절한다. 외부 서버나 실제 네트워크 구성을 변경하지 않는다.\n"
+      "start_line": 5,
+      "end_line": 5,
+      "raw": "`SDK`를 포함하는 디렉터리의 PowerShell에서 `.\\SDK\\Windows\\Install.ps1 --only iiNetwork`를 실행한다. `--plan`을 추가하면 현재 소스 버전과 선행 모듈을 확인할 수 있다. [설치 안내](../../Windows/README.md)에 도구와 외부 의존성 준비 방법이 있다.\n",
+      "id": "b000005"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 11,
-      "end_line": 11,
+      "start_line": 6,
+      "end_line": 6,
       "raw": "\n"
     },
     {
-      "id": "b000007",
       "kind": "paragraph",
-      "start_line": 12,
-      "end_line": 15,
-      "raw": "Windows ROOT 인증서 저장소를 여는 예약 인자는 정수 핸들 형식\n`HCRYPTPROV_LEGACY`의 0을 사용한다. 포인터 nullptr와 혼동하여 MSVC 컴파일이\n실패하지 않게 하며, 기본 TLS 클라이언트 context 생성으로 실제 시스템 신뢰\n초기화 경로도 검사한다. 인증서를 추가하거나 시스템 저장소를 수정하지 않는다.\n"
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "Windows의 `min`과 `max`가 먼저 정의된 환경에서도 공개 헤더를 각각 포함할 수 있어야 한다. 표준 라이브러리와 의존 SDK를 포함하는 구간에서 충돌하는 매크로를 잠시 해제한 뒤 호출자의 정의를 복원한다. 헤더별 컴파일 검사에서 처음 포함하는 헤더와 순서에 따라 충돌이 숨겨지는 경우를 확인한다.\n",
+      "id": "b000007"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 16,
-      "end_line": 16,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
-      "id": "b000009",
       "kind": "paragraph",
-      "start_line": 17,
-      "end_line": 20,
-      "raw": "AF_UNIX의 Windows 파일 항목은 reparse point이므로 일반 파일처럼 따라가는\n`std::filesystem::exists`가 `ERROR_CANT_ACCESS_FILE`을 반환할 수 있다. IPC 검사는\n`GetFileAttributesW`로 항목 존재를 확인하고, 실제 소켓 왕복·소유 항목 정리·교체된\n사용자 파일 보존을 그대로 검증한다.\n"
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "빌드 트리와 설치본의 주소 검사 프로그램은 Windows IP Helper의 `if_indextoname`과 `if_nametoindex`를 직접 호출한다. 각각 `iphlpapi`를 비공개로 링크해 루프백 인덱스와 이름이 양방향으로 일치하는지 검사한다. 일반 공유 라이브러리 소비자는 `iiNetwork::iiNetwork`를 링크하면 된다.\n",
+      "id": "b000009"
     },
     {
       "id": "b000010",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "## 주소와 네이티브 인터페이스\n",
+      "level": 2,
+      "title": "주소와 네이티브 인터페이스",
+      "id": "b000011"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 13,
+      "end_line": 16,
+      "raw": "이름으로 지정한 IPv6 scope는 Windows IP Helper의 `if_nametoindex`로 실제 인터페이스\n인덱스에 대응한다. 해당 선언을 소유한 `iphlpapi.h`를 Address 구현에서 직접 포함한다.\nIphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다. IPv4 멀티캐스트 인터페이스 조회는 Windows COM의 `interface` 매크로와 충돌하지 않는 로컬 이름을 사용한다. MinGW 공유 빌드는 정적 iiSDKCore의 기호를 iiNetwork DLL에서 재노출하지 않으며 공개 네트워크 API의 내보내기는 유지한다.\n[Microsoft의 선언·링크 계약](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-if_nametoindex)을 따른다.\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 17,
+      "end_line": 17,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "paragraph",
+      "start_line": 18,
+      "end_line": 20,
+      "raw": "`iiNetwork.interfaces.address`는 실제 loopback의 인덱스와 OS 이름 변환을 사용하여\n이름 scope와 숫자 scope가 같은 주소·scope 값을 만드는지 확인한다. 존재하지 않는\n이름은 계속 거절한다. 외부 서버나 실제 네트워크 구성을 변경하지 않는다.\n"
+    },
+    {
+      "id": "b000016",
       "kind": "blank",
       "start_line": 21,
       "end_line": 21,
       "raw": "\n"
     },
     {
-      "id": "b000011",
+      "id": "b000017",
       "kind": "paragraph",
       "start_line": 22,
-      "end_line": 24,
+      "end_line": 25,
+      "raw": "Windows ROOT 인증서 저장소를 여는 예약 인자는 정수 핸들 형식\n`HCRYPTPROV_LEGACY`의 0을 사용한다. 포인터 nullptr와 혼동하여 MSVC 컴파일이\n실패하지 않게 하며, 기본 TLS 클라이언트 context 생성으로 실제 시스템 신뢰\n초기화 경로도 검사한다. 인증서를 추가하거나 시스템 저장소를 수정하지 않는다.\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 26,
+      "end_line": 26,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 27,
+      "end_line": 30,
+      "raw": "AF_UNIX의 Windows 파일 항목은 reparse point이므로 일반 파일처럼 따라가는\n`std::filesystem::exists`가 `ERROR_CANT_ACCESS_FILE`을 반환할 수 있다. IPC 검사는\n`GetFileAttributesW`로 항목 존재를 확인하고, 실제 소켓 왕복·소유 항목 정리·교체된\n사용자 파일 보존을 그대로 검증한다.\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "paragraph",
+      "start_line": 32,
+      "end_line": 34,
       "raw": "HTTP graceful shutdown 검사는 500ms 유예 안에 이미 수락한 요청의 나머지 본문과\n응답을 완료한다. Windows에서 수 초가 걸릴 수 있는 별도 연결의 거절 알림은 그 뒤\n확인한다. 종료 시 새 연결 거절, 진행 중 응답 보존, 유예 만료 강제 종료 조건은 유지한다.\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "---\n",
+      "id": "b000023"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "수정: Codex (GPT-6) · 2026-12-27 13:53 KST · Windows 헤더의 매크로 보존과 IP Helper를 직접 사용하는 테스트의 링크 범위를 기록한다.\n",
+      "id": "b000024"
+    },
+    {
+      "id": "b000025",
+      "kind": "blank",
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000026"
+    },
+    {
+      "id": "b000027",
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "- 변경: Codex | 2026-12-27T13:53:28+09:00 | Windows 헤더의 매크로 보존과 IP Helper를 직접 사용하는 테스트의 링크 범위를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-27T13:53:28+09:00 | Windows 헤더의 매크로 보존과 IP Helper를 직접 사용하는 테스트의 링크 범위를 기록한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000028"
     }
   ],
   "outline": [
@@ -110,28 +242,66 @@
       "title": "Windows IPv6 scope 검증",
       "anchor": "windows-ipv6-scope-검증",
       "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Windows x64 설치와 헤더 호환성",
+      "anchor": "windows-x64-설치와-헤더-호환성",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000011",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "주소와 네이티브 인터페이스",
+      "anchor": "주소와-네이티브-인터페이스",
+      "start_line": 11
+    },
+    {
+      "block_id": "b000026",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 39
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000003",
+        "block_id": "b000005",
         "line": 5,
+        "text": "`SDK`를 포함하는 디렉터리의 PowerShell에서 `.\\SDK\\Windows\\Install.ps1 --only iiNetwork`를 실행한다. `--plan`을 추가하면 현재 소스 버전과 선행 모듈을 확인할 수 있다. [설치 안내](../../Windows/README.md)에 도구와 외부 의존성 준비 방법이 있다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000013",
+        "line": 15,
         "text": "Iphlpapi 링크는 기존 Windows 타깃 설정을 사용하며 public API에 OS 타입을 노출하지 않는다. IPv4 멀티캐스트 인터페이스 조회는 Windows COM의 `interface` 매크로와 충돌하지 않는 로컬 이름을 사용한다. MinGW 공유 빌드는 정적 iiSDKCore의 기호를 iiNetwork DLL에서 재노출하지 않으며 공개 네트워크 API의 내보내기는 유지한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000005",
-        "line": 10,
+        "block_id": "b000015",
+        "line": 20,
         "text": "이름은 계속 거절한다. 외부 서버나 실제 네트워크 구성을 변경하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000007",
-        "line": 15,
+        "block_id": "b000017",
+        "line": 25,
         "text": "초기화 경로도 검사한다. 인증서를 추가하거나 시스템 저장소를 수정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000019",
+        "line": 30,
+        "text": "사용자 파일 보존을 그대로 검증한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -139,17 +309,24 @@
     "commands": [],
     "links": [
       {
-        "block_id": "b000003",
+        "block_id": "b000005",
+        "label": "설치 안내",
+        "target": "../../Windows/README.md",
+        "kind": "relative",
+        "line": 5
+      },
+      {
+        "block_id": "b000013",
         "label": "Microsoft의 선언·링크 계약",
         "target": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-if_nametoindex",
         "kind": "external",
-        "line": 6
+        "line": 16
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

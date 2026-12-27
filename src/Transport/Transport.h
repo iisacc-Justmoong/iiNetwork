@@ -1,7 +1,18 @@
 #pragma once
+#if defined(_WIN32)
+// Keep Windows min/max out of the C++ headers without changing the caller's macros.
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#endif
 #include <iiNetwork/ByteStream.h>
 #include <iiSDKCore/Runtime/EventLoop.h>
 #include <vector>
+#if defined(_WIN32)
+#pragma pop_macro("max")
+#pragma pop_macro("min")
+#endif
 
 namespace ii::network
 {

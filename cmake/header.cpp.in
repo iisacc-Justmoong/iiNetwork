@@ -1,1 +1,18 @@
+#if defined(_WIN32)
+// Exercise each installed-style include as the first SDK header. A prior
+// include can mask a collision by loading standard headers before Windows.
+#include <algorithm>
+#include <chrono>
+#include <limits>
+#include <windows.h>
+#ifndef min
+#define min(a, b) (((a) < (b)) ? (a) : (b))
+#endif
+#ifndef max
+#define max(a, b) (((a) > (b)) ? (a) : (b))
+#endif
+#endif
 #include <iiNetwork/@_header@.h>
+#if defined(_WIN32) && (!defined(min) || !defined(max))
+#error "Public headers must return the caller's min and max macros intact"
+#endif

@@ -194,6 +194,11 @@ if(IINETWORK_BUILD_TESTS)
         "${_iinetwork_openssl_prefix}/bin" "${_iinetwork_openssl_prefix}/tools/openssl" REQUIRED)
     add_executable(iiNetworkInterfaces tests/interfaces.cpp)
     target_link_libraries(iiNetworkInterfaces PRIVATE iiNetwork::iiNetwork)
+    if(WIN32)
+        # The address fixture calls IP Helper directly to verify the SDK's
+        # interpretation of loopback scope names against Windows.
+        target_link_libraries(iiNetworkInterfaces PRIVATE iphlpapi)
+    endif()
     set_target_properties(iiNetworkInterfaces PROPERTIES AUTOMOC OFF AUTORCC OFF AUTOUIC OFF)
     string(RANDOM LENGTH 16 ALPHABET 0123456789abcdef _network_fixture_nonce)
     set(_network_state "${CMAKE_CURRENT_SOURCE_DIR}/resources/.state")

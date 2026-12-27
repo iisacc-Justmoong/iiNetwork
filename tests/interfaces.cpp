@@ -81,6 +81,9 @@ void addresses()
 #ifdef _WIN32
     std::array<char, IF_MAX_STRING_SIZE + 1> native_name{};
     require(if_indextoname(loop->index, native_name.data()) != nullptr, "native interface name lookup");
+    // Compare with IP Helper directly. Both the source and the installed
+    // consumer must resolve these calls independently of the SDK DLL.
+    require(if_nametoindex(native_name.data()) == loop->index, "native loopback index round trip");
     interface_name = native_name.data();
 #endif
     auto named_scope = take(IpAddress::parse("fe80::1%" + interface_name));

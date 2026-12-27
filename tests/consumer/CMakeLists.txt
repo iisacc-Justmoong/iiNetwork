@@ -31,6 +31,11 @@ get_filename_component(_openssl_prefix "${OPENSSL_INCLUDE_DIR}" DIRECTORY)
 find_program(IINETWORK_OPENSSL_COMMAND NAMES openssl HINTS "${_openssl_prefix}/bin" "${_openssl_prefix}/tools/openssl" REQUIRED)
 add_executable(iiNetworkInstalledInterfaces ../interfaces.cpp)
 target_link_libraries(iiNetworkInstalledInterfaces PRIVATE iiNetwork::iiNetwork)
+if(WIN32)
+    # IP Helper belongs to this fixture. An ordinary DLL consumer should
+    # not inherit the implementation's private Windows link dependencies.
+    target_link_libraries(iiNetworkInstalledInterfaces PRIVATE iphlpapi)
+endif()
 add_test(NAME iiNetwork.InstalledTlsFixtures COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../create_tls_fixtures.py" "${IINETWORK_OPENSSL_COMMAND}" "${CMAKE_BINARY_DIR}/fixtures")
 set_tests_properties(iiNetwork.InstalledTlsFixtures PROPERTIES FIXTURES_SETUP iiNetworkInstalledTls TIMEOUT 60)
