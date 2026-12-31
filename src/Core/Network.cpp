@@ -7,6 +7,7 @@
 #include <mutex>
 #include <charconv>
 #include <set>
+#include <thread>
 #include <utility>
 
 namespace ii::network
@@ -344,6 +345,41 @@ struct Http::Impl : std::enable_shared_from_this<Http::Impl>
         }
     }
 };
+HttpResponse perform_http(HttpRequest request,std::function<bool()> cancelled) {
+    return Http::exchange(std::move(request),{},std::move(cancelled));
+}
+HttpResponse perform_http_to(HttpRequest request,IpAddress address,std::function<bool()> cancelled) {
+    return Http::exchange(std::move(request),address,std::move(cancelled));
+}
+HttpResponse Http::exchange(HttpRequest request,std::optional<IpAddress> destination,std::function<bool()> cancelled)
+{
+    HttpResponse response;
+    auto stopped = [&] {
+        if (!cancelled || !cancelled()) return false;
+        response.cancelled = true;
+        response.error = "Request cancelled";
+        return true;
+    };
+    if (stopped()) return response;
+    runtime::EventLoop loop;
+    Http http(loop);
+    bool done = false;
+    auto admitted = http.begin(std::move(request), [&](HttpResponse result) {
+        response = std::move(result);
+        done = true;
+    },destination);
+    if (!admitted) {
+        const auto error=http.last_error();
+        response.error=error ? error->message : "Cannot start HTTP request";
+        return response;
+    }
+    while (!done) {
+        if (stopped()) { http.cancel(); break; }
+        if (!loop.poll() && !done) std::this_thread::sleep_for(1ms);
+    }
+    return response;
+}
+
 Http::Http(runtime::EventLoop& l) : p_(std::make_shared<Impl>(l))
 {
 }
@@ -354,9 +390,18 @@ Http::~Http()
 }
 bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completion)
 {
+    return begin(std::move(request),std::move(completion),{});
+}
+bool Http::begin(HttpRequest request, std::function<void(HttpResponse)> completion,std::optional<IpAddress> destination)
+{
     p_->last_error.reset();
     std::string direct_ipv4;
     const bool direct=request.proxy.type==ProxyType::disabled && request.unix_socket_path.empty();
+    if (destination && (!direct || request.follow_redirects || destination->scope_id() ||
+                        destination->is_unspecified() || destination->is_multicast())) {
+        p_->last_error=Error{ErrorCode::invalid_argument,Layer::application,"A pinned HTTP request requires one direct unicast destination"};
+        return false;
+    }
     if (busy() || !completion || !detail::http_request(request,direct ? &direct_ipv4 : nullptr))
     { p_->last_error = Error{ErrorCode::invalid_argument, Layer::application, "HTTP request is busy, invalid or lacks a completion"}; return false; }
     if (request.tls.trusted_certificate_sha256 || !request.tls.identity.certificate_chain_pem.empty())
@@ -385,7 +430,16 @@ bool Http::start(HttpRequest request, std::function<void(HttpResponse)> completi
     auto option = [&](CURLoption name, auto value) { if (configuration == CURLE_OK) configuration = curl_easy_setopt(p.easy, name, value); };
     if (p.request.enable_cookies) option(CURLOPT_SHARE, p.share);
     option(CURLOPT_HTTP_VERSION, curl_http_version(p.request.version));
-    if (!direct_ipv4.empty()) {
+    if (destination) {
+        // A private multi handle cannot reuse a connection opened for a
+        // previous policy decision. Never rewrite the URL or the TLS peer.
+        auto endpoint=destination->string();
+        if(destination->family()==AddressFamily::ipv6)endpoint="["+endpoint+"]";
+        const auto target="::"+endpoint+":";
+        p.resolved=curl_slist_append(nullptr,target.c_str());
+        if(p.resolved)option(CURLOPT_CONNECT_TO,p.resolved);
+        else configuration=CURLE_OUT_OF_MEMORY;
+    } else if (!direct_ipv4.empty()) {
         p.resolved=curl_slist_append(nullptr,direct_ipv4.c_str());
         if (p.resolved) option(CURLOPT_RESOLVE,p.resolved);
         else configuration=CURLE_OUT_OF_MEMORY;

@@ -170,6 +170,9 @@ if(IINETWORK_BUILD_TESTS)
     add_test(NAME iiNetwork.realtime.process COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/realtime_process.py" "$<TARGET_FILE:iiNetworkRealtimeProcess>")
     set_tests_properties(iiNetwork.realtime.process PROPERTIES TIMEOUT 60)
+    add_executable(iiNetworkHttpExchange tests/http_exchange.cpp)
+    target_link_libraries(iiNetworkHttpExchange PRIVATE iiNetwork::iiNetwork)
+    add_test(NAME iiNetwork.http.exchange COMMAND iiNetworkHttpExchange)
     add_executable(iiNetworkHttpShutdown tests/http_shutdown.cpp)
     target_link_libraries(iiNetworkHttpShutdown PRIVATE iiNetwork::iiNetwork)
     foreach(_case graceful deadline response)
@@ -287,6 +290,8 @@ install(TARGETS iiNetwork EXPORT iiNetworkTargets ARCHIVE DESTINATION ${CMAKE_IN
 install(FILES cmake/AppleCurlIncludes.cmake DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiNetwork)
 install(FILES ${_network_public_headers}
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiNetwork)
+export(EXPORT iiNetworkTargets NAMESPACE iiNetwork::)
+configure_file(cmake/AppleCurlIncludes.cmake AppleCurlIncludes.cmake COPYONLY)
 install(EXPORT iiNetworkTargets NAMESPACE iiNetwork:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiNetwork)
 configure_package_config_file(cmake/iiNetworkConfig.cmake.in
     "${CMAKE_CURRENT_BINARY_DIR}/iiNetworkConfig.cmake" INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiNetwork)

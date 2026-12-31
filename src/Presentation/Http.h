@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 #include <iiNetwork/Headers.h>
+#include <iiNetwork/Address.h>
 #include <iiNetwork/Security.h>
 #if defined(_WIN32)
 #pragma pop_macro("max")
@@ -90,6 +91,16 @@ struct HttpResponse final
     HttpTimings timings;
     [[nodiscard]] bool ok() const { return error.empty() && status >= 200 && status < 300; }
 };
+/// Complete one request on the calling worker. Uses a private event loop so
+/// it cannot reenter a host UI. All callbacks and the optional cancellation
+/// probe run on that worker. The response owns the result on every exit.
+[[nodiscard]] HttpResponse perform_http(HttpRequest request, std::function<bool()> cancelled = {});
+
+/// Resolve and authorize the destination in the caller. The connection uses
+/// exactly that IP while the Host header and TLS name remain those of the URL.
+/// Restricted to a fresh direct exchange, with no redirects, socket or proxy.
+[[nodiscard]] HttpResponse perform_http_to(HttpRequest, IpAddress, std::function<bool()> cancelled={});
+
 class Http final
 {
   public:
@@ -106,6 +117,10 @@ class Http final
     [[nodiscard]] static HttpCapabilities capabilities();
 
   private:
+    friend HttpResponse perform_http_to(HttpRequest,IpAddress,std::function<bool()>);
+    friend HttpResponse perform_http(HttpRequest,std::function<bool()>);
+    static HttpResponse exchange(HttpRequest,std::optional<IpAddress>,std::function<bool()>);
+    bool begin(HttpRequest,std::function<void(HttpResponse)>,std::optional<IpAddress>);
     struct Impl;
     std::shared_ptr<Impl> p_;
 };

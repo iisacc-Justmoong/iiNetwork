@@ -24,6 +24,6 @@ consumer_build="$build_dir/consumer/build"
 cmake -S "$source_dir/tests/consumer" -B "$consumer_build" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$install_prefix;$prefix_path" \
     -DiiNetwork_DIR="$install_prefix/lib/cmake/iiNetwork" \
-    -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON
+
 cmake --build "$consumer_build" --config Release --parallel "$build_jobs"
 ctest --test-dir "$consumer_build" -C Release --output-on-failure
